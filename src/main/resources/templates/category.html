@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${categoryTitle} + ' | LIBORA'">Category | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav class="navbar">
+        <a href="/" class="logo">LIBORA<span>.</span></a>
+
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/#categories">Categories</a></li>
+          <li><a href="/#resources">Resources</a></li>
+          <li><a href="/#about">About</a></li>
+        </ul>
+
+        <div class="nav-buttons">
+          <th:block th:if="${session.userRole == null}">
+            <a href="/login" class="login">Login</a>
+            <a href="/register" class="signup">Get Started</a>
+          </th:block>
+          <th:block th:if="${session.userRole != null}">
+            <a
+              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+              class="login"
+              >Dashboard</a
+            >
+            <a href="/logout" class="signup">Logout</a>
+          </th:block>
+        </div>
+      </nav>
+    </header>
+
+    <section class="category-hero">
+      <div class="category-hero-content">
+        <div class="category-badge">
+          <span th:text="${categoryIcon}">📚</span>
+          <span th:text="${categoryTagline}">ENGINEERING BRANCH</span>
+        </div>
+
+        <h1 th:text="${categoryTitle}">Engineering Category</h1>
+
+        <p class="description" th:text="${categoryDescription}">
+          Explore core engineering subjects and foundational topics.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="/" class="secondary-btn">Back to Home</a>
+          <a
+            th:if="${session.userRole != null}"
+            th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+            class="primary-btn"
+            >Back to Dashboard</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="subjects-section">
+      <p class="tagline">CURRICULUM OVERVIEW</p>
+      <h2>Core Subject Areas</h2>
+      <p class="section-description">
+        Key foundational subjects covered under
+        <span th:text="${categoryTitle}">this branch</span>.
+      </p>
+
+      <div class="subject-grid">
+        <div class="subject-card" th:each="subject, iter : ${subjects}">
+          <span
+            class="subject-index"
+            th:text="${iter.count < 10 ? '0' + iter.count : iter.count}"
+            >01</span
+          >
+          <h3 th:text="${subject}">Core Subject</h3>
+        </div>
+      </div>
+
+      <div class="category-switcher">
+        <p class="switcher-label">Explore Other Engineering Branches</p>
+        <div class="switcher-links">
+          <a
+            href="/categories/computer-science"
+            class="category-pill"
+            th:classappend="${categorySlug == 'computer-science'} ? ' active' : ''"
+            >Computer Science</a
+          >
+          <a
+            href="/categories/electrical"
+            class="category-pill"
+            th:classappend="${categorySlug == 'electrical'} ? ' active' : ''"
+            >Electrical Engineering</a
+          >
+          <a
+            href="/categories/mechanical"
+            class="category-pill"
+            th:classappend="${categorySlug == 'mechanical'} ? ' active' : ''"
+            >Mechanical Engineering</a
+          >
+          <a
+            href="/categories/civil"
+            class="category-pill"
+            th:classappend="${categorySlug == 'civil'} ? ' active' : ''"
+            >Civil Engineering</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 LIBORA. All Rights Reserved.</p>
+    </footer>
+  </body>
+</html>

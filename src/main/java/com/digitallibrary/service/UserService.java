@@ -20,14 +20,17 @@ public class UserService {
 
     public User registerUser(User user) {
 
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email already registered!");
-        }
-
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-        return userRepository.save(user);
+    if (userRepository.existsByEmail(user.getEmail())) {
+        throw new RuntimeException("Email already registered!");
     }
+
+    user.setRole("STUDENT");
+
+    user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+    return userRepository.save(user);
+}
+
     public User loginUser(String email, String password) {
 
     User user = userRepository.findByEmail(email)

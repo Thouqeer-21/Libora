@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Dashboard | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-bar">
+        <div>
+          <h2>LIBORA</h2>
+          <p>Discover. Read. Learn.</p>
+        </div>
+        <a href="/logout" class="logout-btn">Logout</a>
+      </div>
+    </header>
+
+    <main>
+      <h1>Student Dashboard</h1>
+
+      <h2>Welcome, <span th:text="${session.userName}">Student</span>!</h2>
+      <p>Your learning journey starts here.</p>
+
+      <section>
+        <h3>Explore Your Library</h3>
+        <p>
+          Browse books and learning resources from different engineering
+          branches.
+        </p>
+        <a href="/categories/computer-science">Computer Science</a>
+        <a href="/categories/electrical">Electrical Engineering</a>
+        <a href="/categories/mechanical">Mechanical Engineering</a>
+        <a href="/categories/civil">Civil Engineering</a>
+      </section>
+
+      <section>
+        <h3>My Library</h3>
+        <p>Your saved books and learning resources will appear here.</p>
+      </section>
+
+      <a href="/">Back to Home</a>
+    </main>
+  </body>
+</html>

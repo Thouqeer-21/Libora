@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,8 +19,18 @@
         </ul>
 
         <div class="nav-buttons">
-          <a href="#" class="login">Login</a>
-          <a href="#" class="signup">Get Started</a>
+          <th:block th:if="${session.userRole == null}">
+            <a href="/login" class="login">Login</a>
+            <a href="/register" class="signup">Get Started</a>
+          </th:block>
+          <th:block th:if="${session.userRole != null}">
+            <a
+              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+              class="login"
+              >Dashboard</a
+            >
+            <a href="/logout" class="signup">Logout</a>
+          </th:block>
         </div>
       </nav>
     </header>
@@ -68,25 +78,25 @@
       <p>Find learning resources for your engineering journey.</p>
 
       <div class="category-grid">
-        <div class="category-card">
+        <a href="/categories/computer-science" class="category-card">
           <h3>🖥️ Computer Science</h3>
           <p>Programming, algorithms and software.</p>
-        </div>
+        </a>
 
-        <div class="category-card">
+        <a href="/categories/electrical" class="category-card">
           <h3>⚡ Electrical Engineering</h3>
           <p>Circuits, electronics and systems.</p>
-        </div>
+        </a>
 
-        <div class="category-card">
+        <a href="/categories/mechanical" class="category-card">
           <h3>🛠️ Mechanical Engineering</h3>
           <p>Machines, design and manufacturing.</p>
-        </div>
+        </a>
 
-        <div class="category-card">
+        <a href="/categories/civil" class="category-card">
           <h3>🏗️ Civil Engineering</h3>
           <p>Structures, construction and design.</p>
-        </div>
+        </a>
       </div>
     </section>
 

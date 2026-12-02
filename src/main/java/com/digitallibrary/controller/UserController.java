@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.digitallibrary.User;
 import com.digitallibrary.dto.LoginRequest;
 import com.digitallibrary.service.UserService;
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/users")
@@ -43,13 +44,18 @@ public class UserController {
         }
     }
     @PostMapping("/login")
-public ResponseEntity<?> loginUser(@RequestBody LoginRequest request) {
+public ResponseEntity<?> loginUser(
+        @RequestBody LoginRequest request,
+        HttpSession session) {
 
     try {
         User user = userService.loginUser(
                 request.getEmail(),
                 request.getPassword()
         );
+        session.setAttribute("userId", user.getId());
+session.setAttribute("userName", user.getName());
+session.setAttribute("userRole", user.getRole());
 
         user.setPassword(null);
 

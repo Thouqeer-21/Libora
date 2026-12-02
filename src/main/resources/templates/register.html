@@ -1,57 +1,132 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | LearnVault</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
-<body>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | LIBORA</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body>
     <div class="register-container">
-        <div class="register-box">
+      <div class="register-box">
+        <h1>LIBORA</h1>
+        <p>Create your student account</p>
 
-            <h1>LearnVault</h1>
-            <p>Create your student account</p>
+        <form id="registerForm">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              type="text"
+              id="name"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
 
-            <form action="#" method="post">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
 
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" name="name"
-                           placeholder="Enter your full name" required>
-                </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Create a password"
+              required
+            />
+          </div>
 
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" name="email"
-                           placeholder="Enter your email" required>
-                </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Confirm your password"
+              required
+            />
+          </div>
 
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" name="password"
-                           placeholder="Create a password" required>
-                </div>
+          <button type="submit">Create Account</button>
+        </form>
 
-                <div class="form-group">
-                    <label>Confirm Password</label>
-                    <input type="password" name="confirmPassword"
-                           placeholder="Confirm your password" required>
-                </div>
+        <p id="message"></p>
 
-                <button type="submit">Create Account</button>
-
-            </form>
-
-            <p class="login-link">
-                Already have an account?
-                <a href="/login">Login</a>
-            </p>
-
-        </div>
+        <p class="login-link">
+          Already have an account?
+          <a href="/login">Login</a>
+        </p>
+      </div>
     </div>
 
-</body>
+    <script>
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const name = document.getElementById("name").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value;
+          const confirmPassword =
+            document.getElementById("confirmPassword").value;
+          const message = document.getElementById("message");
+
+          if (password !== confirmPassword) {
+            message.style.color = "red";
+            message.textContent = "Passwords do not match!";
+            return;
+          }
+
+          message.style.color = "blue";
+          message.textContent = "Creating your account...";
+
+          try {
+            const response = await fetch("/api/users/register", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: name,
+                email: email,
+                password: password,
+              }),
+            });
+
+            const responseText = await response.text();
+
+            let result;
+            try {
+              result = JSON.parse(responseText);
+            } catch {
+              result = responseText;
+            }
+
+            if (response.ok) {
+              message.style.color = "green";
+              message.textContent =
+                "Account created successfully! Please login.";
+
+              document.getElementById("registerForm").reset();
+            } else {
+              message.style.color = "red";
+              message.textContent =
+                typeof result === "string"
+                  ? result
+                  : "Registration failed. Please try again.";
+            }
+          } catch (error) {
+            message.style.color = "red";
+            message.textContent = "Unable to connect to the server.";
+          }
+        });
+    </script>
+  </body>
 </html>

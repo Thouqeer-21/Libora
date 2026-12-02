@@ -1,140 +1,43 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LIBORA | Login</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
 
-    <style>
-        .login-container {
-            max-width: 420px;
-            margin: 70px auto;
-            padding: 35px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
-        }
+  <body class="auth-page">
+    <div class="login-container">
+      <h1>LIBORA</h1>
+      <p>Welcome back! Login to your account.</p>
 
-        .login-container h1 {
-            text-align: center;
-            color: #101d35;
-            margin-bottom: 10px;
-        }
-
-        .login-container p {
-            text-align: center;
-            color: #718096;
-            margin-bottom: 25px;
-        }
-
-        .login-container input {
-            width: 100%;
-            padding: 13px;
-            margin: 10px 0;
-            border: 1px solid #e5e9f0;
-            border-radius: 6px;
-        }
-
-        .login-container button {
-            width: 100%;
-            padding: 13px;
-            background: #101d35;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 15px;
-        }
-
-        #message {
-            margin-top: 15px;
-            text-align: center;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="login-container">
-
-    <h1>LIBORA</h1>
-    <p>Welcome back! Login to your account.</p>
-
-    <form id="loginForm">
+      <form id="loginForm">
+        <input
+          type="email"
+          id="email"
+          placeholder="Enter your email"
+          required
+        />
 
         <input
-            type="email"
-            id="email"
-            placeholder="Enter your email"
-            required>
-
-        <input
-            type="password"
-            id="password"
-            placeholder="Enter your password"
-            required>
+          type="password"
+          id="password"
+          placeholder="Enter your password"
+          required
+        />
 
         <button type="submit">Login</button>
+      </form>
 
-    </form>
+      <div id="message"></div>
 
-    <div id="message"></div>
-
-    <p>
+      <p class="login-link">
         Don't have an account?
         <a href="/register">Register here</a>
-    </p>
+      </p>
+    </div>
 
-</div>
-
-<script>
-document.getElementById("loginForm")
-.addEventListener("submit", async function(event) {
-
-    event.preventDefault();
-
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
-    const message = document.getElementById("message");
-
-    message.textContent = "Please wait...";
-
-    try {
-        const response = await fetch("/api/users/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-            message.style.color = "green";
-            message.textContent =
-                "Login successful! Welcome, " + result.name;
-        } else {
-            message.style.color = "red";
-            message.textContent =
-                typeof result === "string"
-                ? result
-                : "Invalid email or password.";
-        }
-
-    } catch (error) {
-        message.style.color = "red";
-        message.textContent =
-            "Unable to connect to the server.";
-    }
-
-});
-</script>
-
-</body>
+    <script src="/js/login.js"></script>
+  </body>
 </html>
