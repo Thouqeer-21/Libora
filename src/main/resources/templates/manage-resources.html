@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Resources | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/manage-resources.css" />
+  </head>
+  <body class="manage-resources-page">
+    <header class="admin-header">
+      <div class="header-bar">
+        <div class="brand-block">
+          <h2>LIBORA<span>.</span></h2>
+          <p>Discover. Read. Learn.</p>
+        </div>
+
+        <nav class="header-actions" aria-label="Admin navigation">
+          <a href="/admin-dashboard" class="nav-btn nav-btn-secondary">
+            Back to Admin Dashboard
+          </a>
+          <a href="/logout" class="nav-btn logout-btn">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="manage-resources-main">
+      <div class="page-intro">
+        <p class="tagline">LIBRARY MANAGEMENT</p>
+        <h1>Manage Resources</h1>
+        <p class="page-subtitle">
+          Search, filter, update, and remove learning resources in the LIBORA
+          catalog.
+        </p>
+      </div>
+
+      <div class="temp-notice" role="note">
+        <strong>Preview Mode (Sample Data Only):</strong> All edits and
+        deletions made on this page are temporary in your browser session and
+        are <strong>not saved to the database</strong>.
+      </div>
+
+      <section class="management-card" aria-label="Resource management">
+        <div class="toolbar">
+          <div class="toolbar-field toolbar-search">
+            <label for="searchInput">Search Title or Author</label>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search by resource title or author name..."
+            />
+          </div>
+
+          <div class="toolbar-field">
+            <label for="branchFilter">Engineering Branch</label>
+            <select id="branchFilter">
+              <option value="">All Branches</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Electrical Engineering">
+                Electrical Engineering
+              </option>
+              <option value="Mechanical Engineering">
+                Mechanical Engineering
+              </option>
+              <option value="Civil Engineering">Civil Engineering</option>
+            </select>
+          </div>
+
+          <div class="toolbar-field">
+            <label for="typeFilter">Resource Type</label>
+            <select id="typeFilter">
+              <option value="">All Resource Types</option>
+              <option value="Notes">Notes</option>
+              <option value="Textbook">Textbook</option>
+              <option value="Question Paper">Question Paper</option>
+              <option value="Presentation">Presentation</option>
+              <option value="Video">Video</option>
+              <option value="Reference Material">Reference Material</option>
+            </select>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" id="clearFiltersBtn" class="btn btn-secondary">
+              Clear Filters
+            </button>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <p id="resultsCount" class="results-count" aria-live="polite"></p>
+          <div
+            id="actionStatus"
+            class="action-status"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </div>
+
+        <div class="table-wrapper" id="tableWrapper">
+          <table class="resource-table">
+            <thead>
+              <tr>
+                <th scope="col">Resource Title</th>
+                <th scope="col">Engineering Branch</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Resource Type</th>
+                <th scope="col">Author</th>
+                <th scope="col" class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resourceTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">📚</div>
+          <h3>No Matching Resources Found</h3>
+          <p id="emptyStateText">
+            No resources match your current search or filter criteria. Try
+            clearing filters or adjusting your search query.
+          </p>
+          <button type="button" id="emptyResetBtn" class="btn btn-primary">
+            Clear Filters
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Edit Resource Modal -->
+    <div
+      id="editModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editModalTitle"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-lg">
+        <div class="modal-header">
+          <div>
+            <p class="tagline">TEMPORARY EDIT</p>
+            <h2 id="editModalTitle">Edit Resource</h2>
+          </div>
+          <button
+            type="button"
+            id="closeEditModalBtn"
+            class="modal-close-btn"
+            aria-label="Close edit modal"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="editResourceForm" class="modal-form" novalidate>
+          <input type="hidden" id="editResourceId" />
+
+          <div class="form-grid">
+            <div class="form-group form-group-full">
+              <label for="editTitle">
+                Resource Title
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="editTitle"
+                placeholder="Enter resource title"
+                aria-describedby="editTitleError"
+                required
+              />
+              <span class="field-error" id="editTitleError"></span>
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="editDescription">Description</label>
+              <textarea
+                id="editDescription"
+                rows="3"
+                placeholder="Describe this learning resource..."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="editBranch">
+                Engineering Branch
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="editBranch"
+                aria-describedby="editBranchError"
+                required
+              >
+                <option value="">Select an engineering branch</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Electrical Engineering">
+                  Electrical Engineering
+                </option>
+                <option value="Mechanical Engineering">
+                  Mechanical Engineering
+                </option>
+                <option value="Civil Engineering">Civil Engineering</option>
+              </select>
+              <span class="field-error" id="editBranchError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="editSubject">Subject</label>
+              <select id="editSubject">
+                <option value="">Select a subject</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="editType">Resource Type</label>
+              <select id="editType">
+                <option value="">Select a resource type</option>
+                <option value="Notes">Notes</option>
+                <option value="Textbook">Textbook</option>
+                <option value="Question Paper">Question Paper</option>
+                <option value="Presentation">Presentation</option>
+                <option value="Video">Video</option>
+                <option value="Reference Material">Reference Material</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="editAuthor">Author</label>
+              <input
+                type="text"
+                id="editAuthor"
+                placeholder="Enter author name"
+              />
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="editUrl">Resource URL</label>
+              <input
+                type="url"
+                id="editUrl"
+                placeholder="https://example.com/resource.pdf"
+                aria-describedby="editUrlError"
+              />
+              <span class="field-error" id="editUrlError"></span>
+            </div>
+          </div>
+
+          <div
+            id="editModalStatus"
+            class="modal-status"
+            role="alert"
+          ></div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              id="cancelEditBtn"
+              class="btn btn-secondary"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Save Temporary Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div
+      id="deleteModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+          <div>
+            <p class="tagline">CONFIRM REMOVAL</p>
+            <h2 id="deleteModalTitle">Delete Resource?</h2>
+          </div>
+          <button
+            type="button"
+            id="closeDeleteModalBtn"
+            class="modal-close-btn"
+            aria-label="Close delete confirmation"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="delete-prompt">
+            Are you sure you want to remove
+            <strong id="deleteResourceTitle">this resource</strong> from the
+            displayed sample list?
+          </p>
+          <p class="delete-note">
+            This change is temporary in your current browser view and does not
+            affect any database records.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            id="cancelDeleteBtn"
+            class="btn btn-secondary"
+          >
+            Cancel
+          </button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">
+            Delete Resource
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/manage-resources.js"></script>
+  </body>
+</html>
