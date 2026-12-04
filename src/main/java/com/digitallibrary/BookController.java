@@ -3,6 +3,8 @@ package com.digitallibrary;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
+
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,9 +19,9 @@ public class BookController {
         this.bookService = bookService;
     }
 
-    // Add a new book
+    // Add a new book with validation
     @PostMapping
-    public Book addBook(@RequestBody Book book) {
+    public Book addBook(@Valid @RequestBody Book book) {
         return bookService.addBook(book);
     }
 
@@ -37,11 +39,11 @@ public class BookController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Update an existing book
+    // Update an existing book with validation
     @PutMapping("/{id}")
     public ResponseEntity<Book> updateBook(
             @PathVariable Long id,
-            @RequestBody Book updatedBook) {
+            @Valid @RequestBody Book updatedBook) {
 
         return bookService.updateBook(id, updatedBook)
                 .map(ResponseEntity::ok)
