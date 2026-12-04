@@ -30,6 +30,21 @@ public class BookService {
         return bookRepository.findById(id);
     }
 
+    // Update an existing book
+    public Optional<Book> updateBook(Long id, Book updatedBook) {
+
+        return bookRepository.findById(id).map(book -> {
+
+            book.setTitle(updatedBook.getTitle());
+            book.setAuthor(updatedBook.getAuthor());
+            book.setDescription(updatedBook.getDescription());
+            book.setCategory(updatedBook.getCategory());
+            book.setResourceUrl(updatedBook.getResourceUrl());
+
+            return bookRepository.save(book);
+        });
+    }
+
     // Delete a book
     public void deleteBook(Long id) {
         bookRepository.deleteById(id);

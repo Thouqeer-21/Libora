@@ -36,6 +36,17 @@ public class BookController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    // Update an existing book
+    @PutMapping("/{id}")
+    public ResponseEntity<Book> updateBook(
+        @PathVariable Long id,
+        @RequestBody Book updatedBook) {
+
+        return bookService.updateBook(id, updatedBook)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+}
+
     // Delete a book
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
