@@ -4,6 +4,9 @@ package com.digitallibrary;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -61,5 +64,24 @@ public class BookService {
     // Filter books by category
     public List<Book> filterByCategory(String category) {
         return bookRepository.findByCategoryIgnoreCase(category);
+    }
+
+    // Get books with pagination and sorting
+    public Page<Book> getBooksWithPagination(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        Sort.Direction sortDirection =
+                Sort.Direction.fromString(direction);
+
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy)
+        );
+
+        return bookRepository.findAll(pageable);
     }
 }

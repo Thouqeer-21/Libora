@@ -3,6 +3,7 @@ package com.digitallibrary;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,13 +40,13 @@ public class BookController {
     // Update an existing book
     @PutMapping("/{id}")
     public ResponseEntity<Book> updateBook(
-        @PathVariable Long id,
-        @RequestBody Book updatedBook) {
+            @PathVariable Long id,
+            @RequestBody Book updatedBook) {
 
         return bookService.updateBook(id, updatedBook)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.notFound().build());
-}
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
     // Delete a book
     @DeleteMapping("/{id}")
@@ -72,4 +73,15 @@ public class BookController {
         return bookService.filterByCategory(category);
     }
 
+    // Get books with pagination and sorting
+    @GetMapping("/page")
+    public Page<Book> getBooksWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        return bookService.getBooksWithPagination(
+                page, size, sortBy, direction);
+    }
 }
