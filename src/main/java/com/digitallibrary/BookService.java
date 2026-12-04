@@ -32,9 +32,7 @@ public class BookService {
 
     // Update an existing book
     public Optional<Book> updateBook(Long id, Book updatedBook) {
-
         return bookRepository.findById(id).map(book -> {
-
             book.setTitle(updatedBook.getTitle());
             book.setAuthor(updatedBook.getAuthor());
             book.setDescription(updatedBook.getDescription());
@@ -48,5 +46,20 @@ public class BookService {
     // Delete a book
     public void deleteBook(Long id) {
         bookRepository.deleteById(id);
+    }
+
+    // Search books by title
+    public List<Book> searchByTitle(String title) {
+        return bookRepository.findByTitleContainingIgnoreCase(title);
+    }
+
+    // Search books by author
+    public List<Book> searchByAuthor(String author) {
+        return bookRepository.findByAuthorContainingIgnoreCase(author);
+    }
+
+    // Filter books by category
+    public List<Book> filterByCategory(String category) {
+        return bookRepository.findByCategoryIgnoreCase(category);
     }
 }

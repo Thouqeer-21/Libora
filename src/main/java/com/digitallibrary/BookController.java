@@ -53,4 +53,23 @@ public class BookController {
         bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
     }
+
+    // Search books by title
+    @GetMapping("/search/title")
+    public List<Book> searchByTitle(@RequestParam String title) {
+        return bookService.searchByTitle(title);
+    }
+
+    // Search books by author
+    @GetMapping("/search/author")
+    public List<Book> searchByAuthor(@RequestParam String author) {
+        return bookService.searchByAuthor(author);
+    }
+
+    // Filter books by category
+    @GetMapping("/filter/category")
+    public List<Book> filterByCategory(@RequestParam String category) {
+        return bookService.filterByCategory(category);
+    }
+
 }
