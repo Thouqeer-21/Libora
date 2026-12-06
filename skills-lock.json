@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "gravitas": {
+      "source": "udaysharmadev/Gravitas",
+      "commit": "9a117a5479b654e3a50321a56a97ec2f99f099f9",
+      "sourceType": "github",
+      "skillPath": "skills/gravitas/SKILL.md",
+      "computedHash": "5bbd9622c89744fee9838a6013fb1bfe79e90a6b8b4e2911caf845ab1e07e46f"
+    }
+  }
+}
