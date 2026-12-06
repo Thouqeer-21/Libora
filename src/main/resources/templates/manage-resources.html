@@ -35,6 +35,77 @@
         </p>
       </div>
 
+      <section
+        class="pending-requests-card"
+        aria-labelledby="pendingRequestsHeading"
+      >
+        <div class="pending-section-header">
+          <div>
+            <p class="tagline">APPROVAL QUEUE</p>
+            <h2 id="pendingRequestsHeading">Pending Requests</h2>
+            <p class="pending-subtitle">
+              Review student-submitted resources and approve or reject them
+              before they appear in the public library.
+            </p>
+          </div>
+
+          <div class="pending-header-controls">
+            <span id="pendingCountBadge" class="pending-count-badge">
+              0 Pending
+            </span>
+            <button
+              type="button"
+              id="refreshPendingBtn"
+              class="btn btn-secondary btn-sm"
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="pendingStatus"
+          class="action-status pending-status"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <div
+          id="pendingLoadingState"
+          class="pending-state-box"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading pending requests...</p>
+        </div>
+
+        <div
+          id="pendingErrorState"
+          class="pending-state-box pending-error-box"
+          role="alert"
+          hidden
+        >
+          <p id="pendingErrorMessage">
+            Unable to load pending requests right now.
+          </p>
+          <button type="button" id="retryPendingBtn" class="btn btn-primary btn-sm">
+            Try Again
+          </button>
+        </div>
+
+        <div id="pendingEmptyState" class="empty-state pending-empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">📚</div>
+          <h3>No Pending Requests</h3>
+          <p>
+            There are currently no resources waiting for approval. New student
+            submissions will appear here.
+          </p>
+        </div>
+
+        <div id="pendingList" class="pending-list" hidden></div>
+      </section>
+
       <div class="temp-notice" role="note">
         <strong>Preview Mode (Sample Data Only):</strong> All edits and
         deletions made on this page are temporary in your browser session and

@@ -673,3 +673,352 @@ body.modal-open {
     width: 100%;
   }
 }
+
+/* ==============================
+   PENDING REQUESTS SECTION
+================================ */
+
+.manage-resources-page .pending-requests-card {
+  background: var(--white);
+  padding: 28px;
+  margin: 0 0 24px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--gold);
+  box-shadow: 0 8px 24px rgba(16, 29, 53, 0.06);
+}
+
+.pending-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pending-section-header .tagline {
+  margin-bottom: 6px;
+}
+
+.pending-section-header h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  color: var(--navy);
+}
+
+.pending-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pending-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pending-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #fdf9ef;
+  color: #826322;
+  border: 1px solid #ead7aa;
+}
+
+.pending-status {
+  margin-top: 16px;
+}
+
+.action-status.status-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.action-status.status-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.pending-state-box {
+  margin-top: 18px;
+  padding: 34px 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+}
+
+.pending-state-box[hidden] {
+  display: none;
+}
+
+.pending-state-box p {
+  margin: 12px auto 0;
+  max-width: 480px;
+  font-size: 14px;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.pending-error-box {
+  background: #fffafa;
+  border-color: #fecaca;
+}
+
+.pending-error-box p {
+  margin: 0 0 16px;
+  color: #991b1b;
+}
+
+.pending-empty-state {
+  margin-top: 18px;
+}
+
+.pending-empty-state p {
+  margin-bottom: 0;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-right-color: var(--navy);
+  border-radius: 50%;
+  animation: manage-libora-spin 0.8s linear infinite;
+}
+
+@keyframes manage-libora-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pending-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.pending-list[hidden] {
+  display: none;
+}
+
+.pending-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  border-radius: 12px;
+  padding: 20px;
+  gap: 16px;
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pending-card:hover {
+  box-shadow: 0 10px 24px rgba(16, 29, 53, 0.08);
+  border-color: var(--gold);
+  border-left-color: var(--gold);
+}
+
+.pending-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pending-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.pending-card-title {
+  margin: 10px 0 4px;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.pending-card-author {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a5568;
+}
+
+.pending-card-description {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pending-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pending-meta-item dt {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.pending-meta-item dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.pending-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.manage-resources-page a.pending-resource-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 8px 13px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid var(--navy);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.manage-resources-page a.pending-resource-link:hover {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.manage-resources-page a.pending-resource-link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.pending-resource-unavailable {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pending-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-approve {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: #15803d;
+  color: var(--white);
+}
+
+.btn-reject {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.btn-reject:hover:not(:disabled) {
+  background: #b91c1c;
+  color: var(--white);
+  border-color: #b91c1c;
+}
+
+.manage-resources-page .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .pending-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .manage-resources-page .pending-requests-card {
+    padding: 20px 16px;
+  }
+
+  .pending-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pending-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manage-resources-page a.pending-resource-link,
+  .pending-action-buttons .btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}

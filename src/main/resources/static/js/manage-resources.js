@@ -185,6 +185,30 @@
   const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
   const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
 
+  // Pending Requests DOM references
+  const pendingCountBadge = document.getElementById("pendingCountBadge");
+  const refreshPendingBtn = document.getElementById("refreshPendingBtn");
+  const pendingStatus = document.getElementById("pendingStatus");
+  const pendingLoadingState = document.getElementById("pendingLoadingState");
+  const pendingErrorState = document.getElementById("pendingErrorState");
+  const pendingErrorMessage = document.getElementById("pendingErrorMessage");
+  const retryPendingBtn = document.getElementById("retryPendingBtn");
+  const pendingEmptyState = document.getElementById("pendingEmptyState");
+  const pendingList = document.getElementById("pendingList");
+
+  const PENDING_API = {
+    list: "/api/books/pending",
+    approve: function (id) {
+      return "/api/books/" + encodeURIComponent(String(id)) + "/approve";
+    },
+    reject: function (id) {
+      return "/api/books/" + encodeURIComponent(String(id)) + "/reject";
+    },
+  };
+
+  let pendingBooks = [];
+  const processingPendingIds = new Set();
+  let isFetchingPending = false;
   let pendingDeleteId = null;
   let lastFocusedElement = null;
 
@@ -702,6 +726,413 @@
     }
   });
 
+  function resolveSafeResourceUrl(rawUrl) {
+    if (typeof rawUrl !== "string") {
+      return null;
+    }
+
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed.startsWith("//")) {
+      return null;
+    }
+
+    try {
+      const parsed = new URL(trimmed, window.location.origin);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return null;
+      }
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function formatUploadDate(rawDate) {
+    if (!rawDate) {
+      return "—";
+    }
+    const parsed = new Date(rawDate);
+    if (Number.isNaN(parsed.getTime())) {
+      return String(rawDate);
+    }
+    return parsed.toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function showPendingStatus(type, message) {
+    if (!message) {
+      pendingStatus.className = "action-status pending-status";
+      pendingStatus.textContent = "";
+      return;
+    }
+    pendingStatus.textContent = message;
+    pendingStatus.className =
+      "action-status pending-status is-visible " + type;
+  }
+
+  function updatePendingCountBadge(count) {
+    pendingCountBadge.textContent = String(count) + " Pending";
+  }
+
+  async function parseApiResponse(response) {
+    const data = await response.json().catch(function () {
+      return null;
+    });
+
+    if (!response.ok) {
+      const message =
+        data && typeof data.message === "string" && data.message.trim()
+          ? data.message.trim()
+          : "Request failed with status " + response.status + ".";
+      throw new Error(message);
+    }
+
+    return data;
+  }
+
+  function createMetaItem(label, value) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "pending-meta-item";
+
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+
+    wrapper.appendChild(dt);
+    wrapper.appendChild(dd);
+    return wrapper;
+  }
+
+  function setPendingCardActionState(bookId, activeAction) {
+    const card = pendingList.querySelector(
+      '[data-pending-id="' + String(bookId) + '"]',
+    );
+    if (!card) {
+      return;
+    }
+
+    const approveBtn = card.querySelector("[data-approve-btn]");
+    const rejectBtn = card.querySelector("[data-reject-btn]");
+
+    if (approveBtn) {
+      approveBtn.disabled = Boolean(activeAction);
+      approveBtn.textContent =
+        activeAction === "approve" ? "Approving..." : "Approve";
+    }
+    if (rejectBtn) {
+      rejectBtn.disabled = Boolean(activeAction);
+      rejectBtn.textContent =
+        activeAction === "reject" ? "Rejecting..." : "Reject";
+    }
+  }
+
+  function buildPendingCard(book) {
+    const card = document.createElement("article");
+    card.className = "pending-card";
+    if (book.id !== undefined && book.id !== null) {
+      card.setAttribute("data-pending-id", String(book.id));
+    }
+
+    const body = document.createElement("div");
+
+    const topRow = document.createElement("div");
+    topRow.className = "pending-card-top";
+
+    const badges = document.createElement("div");
+    badges.className = "pending-badges";
+
+    const categoryBadge = document.createElement("span");
+    categoryBadge.className = "type-badge";
+    categoryBadge.textContent =
+      typeof book.category === "string" && book.category.trim()
+        ? book.category.trim()
+        : "Uncategorized";
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "status-badge";
+    statusBadge.textContent =
+      typeof book.status === "string" && book.status.trim()
+        ? book.status.trim()
+        : "PENDING";
+
+    badges.appendChild(categoryBadge);
+    badges.appendChild(statusBadge);
+    topRow.appendChild(badges);
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "pending-card-title";
+    titleEl.textContent =
+      typeof book.title === "string" && book.title.trim()
+        ? book.title.trim()
+        : "Untitled Resource";
+
+    const authorEl = document.createElement("p");
+    authorEl.className = "pending-card-author";
+    authorEl.textContent =
+      "Author: " +
+      (typeof book.author === "string" && book.author.trim()
+        ? book.author.trim()
+        : "Unknown Author");
+
+    const descEl = document.createElement("p");
+    descEl.className = "pending-card-description";
+    descEl.textContent =
+      typeof book.description === "string" && book.description.trim()
+        ? book.description.trim()
+        : "No description provided.";
+
+    const metaGrid = document.createElement("dl");
+    metaGrid.className = "pending-meta-grid";
+    metaGrid.appendChild(
+      createMetaItem(
+        "Uploader Name",
+        typeof book.uploadedByName === "string" && book.uploadedByName.trim()
+          ? book.uploadedByName.trim()
+          : "Unknown",
+      ),
+    );
+    metaGrid.appendChild(
+      createMetaItem(
+        "Uploader ID",
+        book.uploadedByUserId !== undefined && book.uploadedByUserId !== null
+          ? String(book.uploadedByUserId)
+          : "—",
+      ),
+    );
+    metaGrid.appendChild(
+      createMetaItem("Upload Date", formatUploadDate(book.createdAt)),
+    );
+    metaGrid.appendChild(
+      createMetaItem(
+        "Status",
+        typeof book.status === "string" && book.status.trim()
+          ? book.status.trim()
+          : "PENDING",
+      ),
+    );
+
+    body.appendChild(topRow);
+    body.appendChild(titleEl);
+    body.appendChild(authorEl);
+    body.appendChild(descEl);
+    body.appendChild(metaGrid);
+
+    const footer = document.createElement("div");
+    footer.className = "pending-card-footer";
+
+    const safeUrl = resolveSafeResourceUrl(book.resourceUrl);
+    if (safeUrl) {
+      const resourceLink = document.createElement("a");
+      resourceLink.href = safeUrl;
+      resourceLink.target = "_blank";
+      resourceLink.rel = "noopener noreferrer";
+      resourceLink.className = "pending-resource-link";
+      resourceLink.textContent = "Open Resource \u2197";
+      footer.appendChild(resourceLink);
+    } else {
+      const unavailableSpan = document.createElement("span");
+      unavailableSpan.className = "pending-resource-unavailable";
+      unavailableSpan.textContent = "Resource link unavailable";
+      footer.appendChild(unavailableSpan);
+    }
+
+    const actionsWrap = document.createElement("div");
+    actionsWrap.className = "pending-action-buttons";
+
+    const isBusy = processingPendingIds.has(book.id);
+    const hasValidId = book.id !== undefined && book.id !== null;
+
+    const approveBtn = createActionButton(
+      "Approve",
+      "btn btn-sm btn-approve",
+      function () {
+        handlePendingModeration(book, "approve");
+      },
+    );
+    approveBtn.setAttribute("data-approve-btn", "");
+    approveBtn.disabled = !hasValidId || isBusy;
+
+    const rejectBtn = createActionButton(
+      "Reject",
+      "btn btn-sm btn-reject",
+      function () {
+        handlePendingModeration(book, "reject");
+      },
+    );
+    rejectBtn.setAttribute("data-reject-btn", "");
+    rejectBtn.disabled = !hasValidId || isBusy;
+
+    actionsWrap.appendChild(approveBtn);
+    actionsWrap.appendChild(rejectBtn);
+    footer.appendChild(actionsWrap);
+
+    card.appendChild(body);
+    card.appendChild(footer);
+    return card;
+  }
+
+  function renderPendingRequests() {
+    updatePendingCountBadge(pendingBooks.length);
+    pendingList.innerHTML = "";
+
+    if (pendingBooks.length === 0) {
+      pendingList.hidden = true;
+      pendingEmptyState.hidden = false;
+      return;
+    }
+
+    pendingEmptyState.hidden = true;
+    pendingList.hidden = false;
+
+    const fragment = document.createDocumentFragment();
+    pendingBooks.forEach(function (book) {
+      fragment.appendChild(buildPendingCard(book));
+    });
+    pendingList.appendChild(fragment);
+  }
+
+  async function fetchPendingRequests(options) {
+    const opts = options || {};
+    if (isFetchingPending) {
+      return;
+    }
+
+    isFetchingPending = true;
+    refreshPendingBtn.disabled = true;
+
+    if (!opts.preserveStatus) {
+      showPendingStatus("", "");
+    }
+
+    if (!opts.silentLoading) {
+      pendingLoadingState.hidden = false;
+      pendingErrorState.hidden = true;
+      pendingEmptyState.hidden = true;
+      pendingList.hidden = true;
+    }
+
+    try {
+      const response = await fetch(PENDING_API.list, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      const data = await parseApiResponse(response);
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected response format while loading pending requests.");
+      }
+
+      pendingBooks = data;
+      pendingLoadingState.hidden = true;
+      pendingErrorState.hidden = true;
+      renderPendingRequests();
+    } catch (error) {
+      pendingLoadingState.hidden = true;
+      if (opts.silentLoading) {
+        showPendingStatus(
+          "status-error",
+          (opts.successPrefix ? opts.successPrefix + " However, refreshing the queue failed: " : "") +
+            (error && error.message
+              ? error.message
+              : "Unable to refresh pending requests."),
+        );
+      } else {
+        pendingList.hidden = true;
+        pendingEmptyState.hidden = true;
+        pendingErrorState.hidden = false;
+        pendingErrorMessage.textContent =
+          error && error.message
+            ? error.message
+            : "Unable to load pending requests right now.";
+      }
+    } finally {
+      isFetchingPending = false;
+      refreshPendingBtn.disabled = false;
+    }
+  }
+
+  async function handlePendingModeration(book, action) {
+    if (!book || book.id === undefined || book.id === null) {
+      return;
+    }
+    if (processingPendingIds.has(book.id)) {
+      return;
+    }
+
+    const endpoint =
+      action === "approve"
+        ? PENDING_API.approve(book.id)
+        : PENDING_API.reject(book.id);
+    const titleLabel =
+      typeof book.title === "string" && book.title.trim()
+        ? '"' + book.title.trim() + '"'
+        : "Resource #" + String(book.id);
+
+    processingPendingIds.add(book.id);
+    setPendingCardActionState(book.id, action);
+    showPendingStatus("", "");
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      await parseApiResponse(response);
+
+      pendingBooks = pendingBooks.filter(function (item) {
+        return item.id !== book.id;
+      });
+      renderPendingRequests();
+
+      const successText =
+        action === "approve"
+          ? "Approved " + titleLabel + " successfully."
+          : "Rejected " + titleLabel + " successfully.";
+
+      showPendingStatus("status-success", successText);
+      await fetchPendingRequests({
+        preserveStatus: true,
+        silentLoading: true,
+        successPrefix: successText,
+      });
+    } catch (error) {
+      showPendingStatus(
+        "status-error",
+        "Failed to " +
+          action +
+          " " +
+          titleLabel +
+          ": " +
+          (error && error.message ? error.message : "Request failed."),
+      );
+      setPendingCardActionState(book.id, null);
+    } finally {
+      processingPendingIds.delete(book.id);
+    }
+  }
+
+  refreshPendingBtn.addEventListener("click", function () {
+    fetchPendingRequests();
+  });
+  retryPendingBtn.addEventListener("click", function () {
+    fetchPendingRequests();
+  });
+
   // Initial render
   renderResources();
+  fetchPendingRequests();
 })();
