@@ -38,3 +38,5 @@ application-local.properties
 # Gravitas local skill files
 .agents/
 skills-lock.json
+/uploads/
+*.backup

@@ -1,45 +1,94 @@
 
 package com.digitallibrary.service;
 
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.digitallibrary.User;
+import com.digitallibrary.dto.RegisterRequest;
 import com.digitallibrary.repository.UserRepository;
 
 @Service
 public class UserService {
 
+    public static final Set<String> VALID_ROLES =
+            Set.of("STUDENT", "UPLOADER", "ADMIN");
+
     private final UserRepository userRepository;
-    private final BCryptPasswordEncoder passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public User registerUser(User user) {
+    public User registerUser(RegisterRequest request) {
 
-    if (userRepository.existsByEmail(user.getEmail())) {
-        throw new RuntimeException("Email already registered!");
+        if (request.getName() == null || request.getName().isBlank()) {
+            throw new IllegalArgumentException("Full name is required.");
+        }
+
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Email address is required.");
+        }
+
+        if (request.getPassword() == null
+                || request.getPassword().length() < 6) {
+            throw new IllegalArgumentException(
+                    "Password must be at least 6 characters.");
+        }
+
+        String normalizedEmail =
+                request.getEmail().trim().toLowerCase();
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new IllegalArgumentException(
+                    "Email already registered!");
+        }
+
+        User user = new User();
+        user.setName(request.getName().trim());
+        user.setEmail(normalizedEmail);
+        user.setRole("STUDENT");
+        user.setPassword(
+                passwordEncoder.encode(request.getPassword()));
+
+        return userRepository.save(user);
     }
 
-    user.setRole("STUDENT");
+    public Optional<User> findByEmail(String email) {
 
-    user.setPassword(passwordEncoder.encode(user.getPassword()));
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
+        }
 
-    return userRepository.save(user);
-}
-
-    public User loginUser(String email, String password) {
-
-    User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new RuntimeException("Invalid email or password"));
-
-    if (!passwordEncoder.matches(password, user.getPassword())) {
-        throw new RuntimeException("Invalid email or password");
+        return userRepository.findByEmail(
+                email.trim().toLowerCase());
     }
 
-    return user;
-}
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public Optional<User> updateUserRole(Long id, String role) {
+
+        if (role == null
+                || !VALID_ROLES.contains(role.trim().toUpperCase())) {
+            throw new IllegalArgumentException(
+                    "Invalid role. Allowed roles: STUDENT, UPLOADER, ADMIN.");
+        }
+
+        String normalizedRole = role.trim().toUpperCase();
+
+        return userRepository.findById(id).map(user -> {
+            user.setRole(normalizedRole);
+            return userRepository.save(user);
+        });
+    }
 }

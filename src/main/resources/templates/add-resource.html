@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/css/dashboard.css" />
     <link rel="stylesheet" href="/css/add-resource.css" />
   </head>
+
   <body class="add-resource-page">
     <header class="admin-header">
       <div class="header-bar">
@@ -40,7 +41,8 @@
           <h3 id="formHeading">Resource Details</h3>
           <p>
             Fields marked with
-            <span class="required-mark" aria-hidden="true">*</span> are required.
+            <span class="required-mark" aria-hidden="true">*</span>
+            are required.
           </p>
         </div>
 
@@ -51,6 +53,7 @@
                 Resource Title
                 <span class="required-mark" aria-hidden="true">*</span>
               </label>
+
               <input
                 type="text"
                 id="resourceTitle"
@@ -59,11 +62,13 @@
                 aria-describedby="resourceTitleError"
                 required
               />
+
               <span class="field-error" id="resourceTitleError"></span>
             </div>
 
             <div class="form-group form-group-full">
               <label for="resourceDescription">Description</label>
+
               <textarea
                 id="resourceDescription"
                 name="description"
@@ -77,6 +82,7 @@
                 Engineering Branch
                 <span class="required-mark" aria-hidden="true">*</span>
               </label>
+
               <select
                 id="engineeringBranch"
                 name="branch"
@@ -93,11 +99,13 @@
                 </option>
                 <option value="Civil Engineering">Civil Engineering</option>
               </select>
+
               <span class="field-error" id="engineeringBranchError"></span>
             </div>
 
             <div class="form-group">
               <label for="resourceSubject">Subject</label>
+
               <select id="resourceSubject" name="subject" disabled>
                 <option value="">Select an engineering branch first</option>
               </select>
@@ -105,6 +113,7 @@
 
             <div class="form-group">
               <label for="resourceType">Resource Type</label>
+
               <select id="resourceType" name="resourceType">
                 <option value="">Select a resource type</option>
                 <option value="Notes">Notes</option>
@@ -117,27 +126,39 @@
             </div>
 
             <div class="form-group">
-              <label for="authorName">Author Name</label>
+              <label for="authorName">
+                Author Name
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+
               <input
                 type="text"
                 id="authorName"
                 name="authorName"
                 placeholder="e.g., Prof. A. Sharma"
+                required
               />
             </div>
 
             <div class="form-group form-group-full">
-              <label for="resourceUrl">Resource URL</label>
+              <label for="resourceFile">
+                Upload PDF File
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+
               <input
-                type="url"
-                id="resourceUrl"
-                name="resourceUrl"
-                placeholder="https://example.com/resources/algorithms-notes.pdf"
-                aria-describedby="resourceUrlHint resourceUrlError"
+                type="file"
+                id="resourceFile"
+                name="file"
+                accept=".pdf,application/pdf"
+                aria-describedby="resourceFileHint resourceUrlError"
+                required
               />
-              <span class="field-hint" id="resourceUrlHint">
-                Include http:// or https:// when providing an external link.
+
+              <span class="field-hint" id="resourceFileHint">
+                Select a PDF document from your computer. Maximum size: 25 MB.
               </span>
+
               <span class="field-error" id="resourceUrlError"></span>
             </div>
           </div>
@@ -151,6 +172,7 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Add Resource</button>
+
             <button type="button" id="resetFormBtn" class="btn btn-secondary">
               Reset / Clear
             </button>

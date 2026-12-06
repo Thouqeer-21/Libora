@@ -34,61 +34,70 @@
     ],
   };
 
+  const MAX_FILE_SIZE = 25 * 1024 * 1024;
+
   const form = document.getElementById("addResourceForm");
   const titleInput = document.getElementById("resourceTitle");
+  const authorInput = document.getElementById("authorName");
+  const descriptionInput = document.getElementById("resourceDescription");
   const branchSelect = document.getElementById("engineeringBranch");
   const subjectSelect = document.getElementById("resourceSubject");
-  const urlInput = document.getElementById("resourceUrl");
+  const typeSelect = document.getElementById("resourceType");
+  const fileInput = document.getElementById("resourceFile");
   const resetButton = document.getElementById("resetFormBtn");
   const statusMessage = document.getElementById("statusMessage");
 
   const titleError = document.getElementById("resourceTitleError");
   const branchError = document.getElementById("engineeringBranchError");
-  const urlError = document.getElementById("resourceUrlError");
+  const fileError = document.getElementById("resourceUrlError");
 
-  function setStatus(type, text) {
+  function setStatus(type, message) {
     statusMessage.className = "status-area";
-    if (!text) {
+
+    if (!message) {
       statusMessage.textContent = "";
       return;
     }
-    statusMessage.textContent = text;
+
+    statusMessage.textContent = message;
     statusMessage.classList.add("is-visible", type);
   }
 
-  function setFieldError(inputEl, errorEl, message) {
-    errorEl.textContent = message;
+  function setFieldError(input, error, message) {
+    error.textContent = message;
+
     if (message) {
-      inputEl.classList.add("input-invalid");
-      inputEl.setAttribute("aria-invalid", "true");
+      input.classList.add("input-invalid");
+      input.setAttribute("aria-invalid", "true");
     } else {
-      inputEl.classList.remove("input-invalid");
-      inputEl.removeAttribute("aria-invalid");
+      input.classList.remove("input-invalid");
+      input.removeAttribute("aria-invalid");
     }
   }
 
-  function clearAllErrors() {
+  function clearErrors() {
     setFieldError(titleInput, titleError, "");
     setFieldError(branchSelect, branchError, "");
-    setFieldError(urlInput, urlError, "");
+    setFieldError(fileInput, fileError, "");
   }
 
-  function updateSubjectOptions(selectedBranch) {
+  function updateSubjectOptions(branch) {
     subjectSelect.innerHTML = "";
-    const subjects = BRANCH_SUBJECTS[selectedBranch] || [];
 
-    const placeholderOption = document.createElement("option");
-    placeholderOption.value = "";
+    const subjects = BRANCH_SUBJECTS[branch] || [];
+    const placeholder = document.createElement("option");
 
-    if (subjects.length === 0) {
-      placeholderOption.textContent = "Select an engineering branch first";
-      subjectSelect.appendChild(placeholderOption);
+    placeholder.value = "";
+
+    if (!subjects.length) {
+      placeholder.textContent = "Select an engineering branch first";
+      subjectSelect.appendChild(placeholder);
       subjectSelect.disabled = true;
       return;
     }
 
-    placeholderOption.textContent = "Select a subject";
-    subjectSelect.appendChild(placeholderOption);
+    placeholder.textContent = "Select a subject";
+    subjectSelect.appendChild(placeholder);
 
     subjects.forEach(function (subject) {
       const option = document.createElement("option");
@@ -100,100 +109,189 @@
     subjectSelect.disabled = false;
   }
 
-  function isValidHttpUrl(rawUrl) {
-    try {
-      const parsed = new URL(rawUrl);
-      return (
-        (parsed.protocol === "http:" || parsed.protocol === "https:") &&
-        Boolean(parsed.hostname)
-      );
-    } catch {
+  function validateForm() {
+    clearErrors();
+
+    if (!titleInput.value.trim()) {
+      setFieldError(titleInput, titleError, "Resource title is required.");
+      titleInput.focus();
       return false;
     }
-  }
 
-  function validateForm() {
-    clearAllErrors();
-    const errors = [];
-    let firstInvalidField = null;
-
-    const titleValue = titleInput.value.trim();
-    const branchValue = branchSelect.value.trim();
-    const urlValue = urlInput.value.trim();
-
-    if (!titleValue) {
-      const msg = "Resource Title is required.";
-      setFieldError(titleInput, titleError, msg);
-      errors.push(msg);
-      firstInvalidField = firstInvalidField || titleInput;
+    if (!authorInput.value.trim()) {
+      setStatus("status-error", "Author name is required.");
+      authorInput.focus();
+      return false;
     }
 
-    if (!branchValue) {
-      const msg = "Please select an Engineering Branch.";
-      setFieldError(branchSelect, branchError, msg);
-      errors.push(msg);
-      firstInvalidField = firstInvalidField || branchSelect;
+    if (!branchSelect.value) {
+      setFieldError(
+        branchSelect,
+        branchError,
+        "Please select an engineering branch.",
+      );
+      branchSelect.focus();
+      return false;
     }
 
-    if (urlValue && !isValidHttpUrl(urlValue)) {
-      const msg =
-        "Please enter a valid URL starting with http:// or https://.";
-      setFieldError(urlInput, urlError, msg);
-      errors.push(msg);
-      firstInvalidField = firstInvalidField || urlInput;
+    const file = fileInput.files[0];
+
+    if (!file) {
+      setFieldError(fileInput, fileError, "Please select a PDF file.");
+      fileInput.focus();
+      return false;
     }
 
-    if (errors.length > 0) {
-      setStatus("status-error", errors.join(" "));
-      if (firstInvalidField) {
-        firstInvalidField.focus();
-      }
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setFieldError(fileInput, fileError, "Only PDF files are allowed.");
+      fileInput.focus();
+      return false;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      setFieldError(fileInput, fileError, "PDF must not exceed 25 MB.");
+      fileInput.focus();
+      return false;
+    }
+
+    if (file.size === 0) {
+      setFieldError(fileInput, fileError, "The selected file is empty.");
+      fileInput.focus();
       return false;
     }
 
     return true;
   }
 
+  async function readResponse(response) {
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        data.message || `Request failed with status ${response.status}.`,
+      );
+    }
+
+    return data;
+  }
+
+  async function submitResource() {
+    const file = fileInput.files[0];
+
+    // Step 1: Upload the PDF.
+    const uploadData = new FormData();
+    uploadData.append("file", file);
+
+    setStatus("status-info", "Uploading PDF...");
+
+    const uploadResponse = await fetch("/api/books/upload", {
+      method: "POST",
+      credentials: "same-origin",
+      body: uploadData,
+    });
+
+    const uploadedFile = await readResponse(uploadResponse);
+
+    if (!uploadedFile.url) {
+      throw new Error("PDF uploaded, but the server did not return its URL.");
+    }
+
+    // Step 2: Preserve subject and resource type in the description.
+    let description = descriptionInput.value.trim();
+    const metadata = [];
+
+    if (subjectSelect.value) {
+      metadata.push("Subject: " + subjectSelect.value);
+    }
+
+    if (typeSelect.value) {
+      metadata.push("Resource Type: " + typeSelect.value);
+    }
+
+    if (metadata.length) {
+      description += (description ? "\n\n" : "") + metadata.join("\n");
+    }
+
+    // Step 3: Save the resource details.
+    const bookData = {
+      title: titleInput.value.trim(),
+      author: authorInput.value.trim(),
+      description: description,
+      category: branchSelect.value,
+      resourceUrl: uploadedFile.url,
+    };
+
+    setStatus("status-info", "Saving resource details...");
+
+    const saveResponse = await fetch("/api/books", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(bookData),
+    });
+
+    await readResponse(saveResponse);
+
+    setStatus(
+      "status-success",
+      "Resource submitted successfully! It may require admin approval before appearing in the library.",
+    );
+
+    form.reset();
+    updateSubjectOptions("");
+    clearErrors();
+  }
+
   branchSelect.addEventListener("change", function () {
     updateSubjectOptions(branchSelect.value);
-    if (branchSelect.value.trim()) {
-      setFieldError(branchSelect, branchError, "");
-    }
+    setFieldError(branchSelect, branchError, "");
   });
 
   titleInput.addEventListener("input", function () {
-    if (titleInput.value.trim()) {
-      setFieldError(titleInput, titleError, "");
+    setFieldError(titleInput, titleError, "");
+  });
+
+  fileInput.addEventListener("change", function () {
+    setFieldError(fileInput, fileError, "");
+
+    const file = fileInput.files[0];
+
+    if (file) {
+      setStatus("status-neutral", "Selected PDF: " + file.name);
     }
   });
 
-  urlInput.addEventListener("input", function () {
-    const val = urlInput.value.trim();
-    if (!val || isValidHttpUrl(val)) {
-      setFieldError(urlInput, urlError, "");
-    }
-  });
-
-  form.addEventListener("submit", function (event) {
+  form.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     if (!validateForm()) {
       return;
     }
 
-    const titleValue = titleInput.value.trim();
-    setStatus(
-      "status-info",
-      'Validation passed for "' +
-        titleValue +
-        '", but backend submission is not connected yet. This resource has not been saved.'
-    );
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Uploading...";
+
+    try {
+      await submitResource();
+    } catch (error) {
+      setStatus(
+        "status-error",
+        error.message || "Something went wrong while uploading.",
+      );
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Add Resource";
+    }
   });
 
   resetButton.addEventListener("click", function () {
     form.reset();
     updateSubjectOptions("");
-    clearAllErrors();
+    clearErrors();
     setStatus("status-neutral", "Form cleared.");
   });
 
