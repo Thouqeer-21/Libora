@@ -34,3 +34,7 @@ build/
 application-local.properties
 .env
 *.log
+
+# Gravitas local skill files
+.agents/
+skills-lock.json
