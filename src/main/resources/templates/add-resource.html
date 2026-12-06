@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add New Resource | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/add-resource.css" />
+  </head>
+  <body class="add-resource-page">
+    <header class="admin-header">
+      <div class="header-bar">
+        <div class="brand-block">
+          <h2>LIBORA<span>.</span></h2>
+          <p>Discover. Read. Learn.</p>
+        </div>
+
+        <nav class="header-actions" aria-label="Admin navigation">
+          <a href="/admin-dashboard" class="nav-btn nav-btn-secondary">
+            Back to Admin Dashboard
+          </a>
+          <a href="/logout" class="nav-btn logout-btn">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="add-resource-main">
+      <div class="page-intro">
+        <p class="tagline">LIBRARY MANAGEMENT</p>
+        <h1>Add New Resource</h1>
+        <p class="page-subtitle">
+          Add textbooks, lecture notes, question papers, and reference materials
+          to the LIBORA catalog.
+        </p>
+      </div>
+
+      <section class="resource-form-card" aria-labelledby="formHeading">
+        <div class="card-header">
+          <h3 id="formHeading">Resource Details</h3>
+          <p>
+            Fields marked with
+            <span class="required-mark" aria-hidden="true">*</span> are required.
+          </p>
+        </div>
+
+        <form id="addResourceForm" class="resource-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group form-group-full">
+              <label for="resourceTitle">
+                Resource Title
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="resourceTitle"
+                name="title"
+                placeholder="e.g., Data Structures &amp; Algorithms Notes"
+                aria-describedby="resourceTitleError"
+                required
+              />
+              <span class="field-error" id="resourceTitleError"></span>
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="resourceDescription">Description</label>
+              <textarea
+                id="resourceDescription"
+                name="description"
+                rows="4"
+                placeholder="Briefly describe what this resource covers and who it is helpful for..."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="engineeringBranch">
+                Engineering Branch
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="engineeringBranch"
+                name="branch"
+                aria-describedby="engineeringBranchError"
+                required
+              >
+                <option value="">Select an engineering branch</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Electrical Engineering">
+                  Electrical Engineering
+                </option>
+                <option value="Mechanical Engineering">
+                  Mechanical Engineering
+                </option>
+                <option value="Civil Engineering">Civil Engineering</option>
+              </select>
+              <span class="field-error" id="engineeringBranchError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="resourceSubject">Subject</label>
+              <select id="resourceSubject" name="subject" disabled>
+                <option value="">Select an engineering branch first</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="resourceType">Resource Type</label>
+              <select id="resourceType" name="resourceType">
+                <option value="">Select a resource type</option>
+                <option value="Notes">Notes</option>
+                <option value="Textbook">Textbook</option>
+                <option value="Question Paper">Question Paper</option>
+                <option value="Presentation">Presentation</option>
+                <option value="Video">Video</option>
+                <option value="Reference Material">Reference Material</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="authorName">Author Name</label>
+              <input
+                type="text"
+                id="authorName"
+                name="authorName"
+                placeholder="e.g., Prof. A. Sharma"
+              />
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="resourceUrl">Resource URL</label>
+              <input
+                type="url"
+                id="resourceUrl"
+                name="resourceUrl"
+                placeholder="https://example.com/resources/algorithms-notes.pdf"
+                aria-describedby="resourceUrlHint resourceUrlError"
+              />
+              <span class="field-hint" id="resourceUrlHint">
+                Include http:// or https:// when providing an external link.
+              </span>
+              <span class="field-error" id="resourceUrlError"></span>
+            </div>
+          </div>
+
+          <div
+            id="statusMessage"
+            class="status-area"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Resource</button>
+            <button type="button" id="resetFormBtn" class="btn btn-secondary">
+              Reset / Clear
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <script src="/js/add-resource.js"></script>
+  </body>
+</html>
