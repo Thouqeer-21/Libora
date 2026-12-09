@@ -7,41 +7,126 @@
     <link rel="stylesheet" href="/css/style.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
   </head>
-  <body>
-    <header>
+  <body class="student-dashboard-page">
+    <a href="#mainContent" class="student-skip-link">Skip to main content</a>
+
+    <header class="student-header">
       <div class="header-bar">
-        <div>
-          <h2>LIBORA</h2>
-          <p>Discover. Read. Learn.</p>
+        <div class="student-brand-block">
+          <a href="/" class="student-brand-link">
+            <span class="student-brand-title">LIBORA<span>.</span></span>
+            <p class="student-brand-tagline">Discover. Read. Learn.</p>
+          </a>
         </div>
-        <a href="/logout" class="logout-btn">Logout</a>
+
+        <nav class="student-nav" aria-label="Student dashboard navigation">
+          <a href="/" class="student-nav-link student-nav-secondary">Home</a>
+          <a
+            href="/student-library"
+            class="student-nav-link student-nav-secondary"
+          >
+            Student Library
+          </a>
+          <a href="/logout" class="student-nav-link logout-btn">Logout</a>
+        </nav>
       </div>
     </header>
 
-    <main>
-      <h1>Student Dashboard</h1>
-
-      <h2>Welcome, <span th:text="${session.userName}">Student</span>!</h2>
-      <p>Your learning journey starts here.</p>
-
-      <section>
-        <h3>Explore Your Library</h3>
-        <p>
-          Browse books and learning resources from different engineering
-          branches.
+    <main id="mainContent" class="student-main" tabindex="-1">
+      <div class="student-welcome-banner">
+        <p class="student-eyebrow">STUDENT PORTAL</p>
+        <h1>Student Dashboard</h1>
+        <p class="student-greeting">
+          Welcome,
+          <span
+            class="student-username"
+            th:text="${session.userName != null and !#strings.isEmpty(#strings.trim(session.userName)) ? session.userName : 'Student'}"
+            >Student</span
+          >!
         </p>
-        <a href="/categories/computer-science">Computer Science</a>
-        <a href="/categories/electrical">Electrical Engineering</a>
-        <a href="/categories/mechanical">Mechanical Engineering</a>
-        <a href="/categories/civil">Civil Engineering</a>
+        <p class="student-welcome-subtitle">
+          Your learning journey starts here. Explore engineering branches or
+          open the full digital resource catalog.
+        </p>
+      </div>
+
+      <section
+        class="student-card-section"
+        aria-labelledby="exploreLibraryHeading"
+      >
+        <div class="student-section-header">
+          <div class="student-section-heading-group">
+            <h2 id="exploreLibraryHeading">Explore Your Library</h2>
+            <p class="student-section-desc">
+              Browse books and learning resources from different engineering
+              branches.
+            </p>
+          </div>
+          <a href="/student-library" class="student-btn student-btn-primary">
+            Browse Full Library &rarr;
+          </a>
+        </div>
+
+        <nav
+          class="student-category-grid"
+          aria-label="Engineering branch categories"
+        >
+          <a href="/categories/computer-science" class="student-category-card">
+            <span class="student-category-code" aria-hidden="true">CS</span>
+            <h3>Computer Science</h3>
+            <p>
+              Algorithms, data structures, systems, and software engineering.
+            </p>
+            <span class="student-category-cta">Explore Branch &rarr;</span>
+          </a>
+
+          <a href="/categories/electrical" class="student-category-card">
+            <span class="student-category-code" aria-hidden="true">EE</span>
+            <h3>Electrical Engineering</h3>
+            <p>
+              Circuits, electronics, signal processing, and power systems.
+            </p>
+            <span class="student-category-cta">Explore Branch &rarr;</span>
+          </a>
+
+          <a href="/categories/mechanical" class="student-category-card">
+            <span class="student-category-code" aria-hidden="true">ME</span>
+            <h3>Mechanical Engineering</h3>
+            <p>
+              Thermodynamics, fluid mechanics, materials, and machine design.
+            </p>
+            <span class="student-category-cta">Explore Branch &rarr;</span>
+          </a>
+
+          <a href="/categories/civil" class="student-category-card">
+            <span class="student-category-code" aria-hidden="true">CE</span>
+            <h3>Civil Engineering</h3>
+            <p>
+              Structural analysis, geotechnics, hydraulics, and construction.
+            </p>
+            <span class="student-category-cta">Explore Branch &rarr;</span>
+          </a>
+        </nav>
       </section>
 
-      <section>
-        <h3>My Library</h3>
-        <p>Your saved books and learning resources will appear here.</p>
-      </section>
+      <section class="student-card-section" aria-labelledby="myLibraryHeading">
+        <div class="student-section-heading-group">
+          <h2 id="myLibraryHeading">My Library</h2>
+        </div>
 
-      <a href="/">Back to Home</a>
+        <div class="student-empty-library">
+          <div class="student-empty-icon" aria-hidden="true">&#128218;</div>
+          <h3>No Saved Resources Yet</h3>
+          <p>
+            Your saved books and learning resources will appear here when that
+            feature is available. Browse the catalog to discover textbooks and
+            reference materials right now.
+          </p>
+          <a href="/student-library" class="student-btn student-btn-secondary">
+            Browse Resources &rarr;
+          </a>
+        </div>
+      </section>
     </main>
   </body>
 </html>
