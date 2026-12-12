@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Resource Library | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/student-library.css" />
+  </head>
+  <body class="student-library-page">
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+    <header class="library-header">
+      <div class="header-bar">
+        <div class="brand-block">
+          <a href="/" class="brand-link">
+            <span class="brand-title">LIBORA<span>.</span></span>
+            <p>Discover. Read. Learn.</p>
+          </a>
+        </div>
+
+        <nav class="header-actions" aria-label="Library navigation">
+          <a href="/" class="nav-btn nav-btn-secondary">Home</a>
+          <th:block th:if="${session.userRole != null}">
+            <a
+              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+              class="nav-btn nav-btn-secondary"
+              >Dashboard</a
+            >
+            <a href="/logout" class="nav-btn logout-btn">Logout</a>
+          </th:block>
+          <th:block th:if="${session.userRole == null}">
+            <a href="/login" class="nav-btn logout-btn">Login</a>
+          </th:block>
+        </nav>
+      </div>
+    </header>
+
+    <main id="mainContent" class="student-library-main" tabindex="-1">
+      <div class="page-intro">
+        <p class="tagline">DIGITAL RESOURCE CATALOG</p>
+        <h1>Student Resource Library</h1>
+        <p class="page-subtitle">
+          Browse approved textbooks, lecture notes, and reference materials
+          across engineering disciplines.
+        </p>
+      </div>
+
+      <section class="library-controls-card" aria-label="Search and filter controls">
+        <form id="librarySearchForm" class="search-form" novalidate>
+          <div class="control-group control-search-by">
+            <label for="searchBySelect">Search By</label>
+            <select id="searchBySelect" name="searchBy">
+              <option value="title" selected>Title</option>
+              <option value="author">Author</option>
+            </select>
+          </div>
+
+          <div class="control-group control-search-input">
+            <label for="searchQueryInput">Search Library</label>
+            <input
+              type="search"
+              id="searchQueryInput"
+              name="query"
+              placeholder="Search resources by title..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="control-actions-inline">
+            <button
+              type="submit"
+              id="searchSubmitBtn"
+              class="btn btn-primary"
+            >
+              Search
+            </button>
+          </div>
+        </form>
+
+        <div class="filter-sort-row">
+          <div class="control-group">
+            <label for="categoryFilterSelect">Category</label>
+            <select id="categoryFilterSelect" name="category">
+              <option value="">All Categories</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Electrical Engineering">
+                Electrical Engineering
+              </option>
+              <option value="Mechanical Engineering">
+                Mechanical Engineering
+              </option>
+              <option value="Civil Engineering">Civil Engineering</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="sortBySelect">Sort By</label>
+            <select id="sortBySelect" name="sortBy">
+              <option value="title" selected>Title</option>
+              <option value="author">Author</option>
+              <option value="category">Category</option>
+              <option value="createdAt">Date Added</option>
+              <option value="id">Resource ID</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="sortDirectionSelect">Order</label>
+            <select id="sortDirectionSelect" name="direction">
+              <option value="asc" selected>Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="pageSizeSelect">Per Page</label>
+            <select id="pageSizeSelect" name="size">
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+            </select>
+          </div>
+
+          <div class="control-actions-inline">
+            <button
+              type="button"
+              id="resetFiltersBtn"
+              class="btn btn-secondary"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-bar">
+        <p
+          id="resultsSummary"
+          class="results-summary"
+          aria-live="polite"
+          aria-atomic="true"
+          tabindex="-1"
+        >
+          Loading resources...
+        </p>
+        <span id="activeModeBadge" class="active-mode-badge" hidden></span>
+      </div>
+
+      <div id="loadingState" class="state-panel loading-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Loading student library resources...</p>
+      </div>
+
+      <div id="errorState" class="state-panel error-state" role="alert" hidden>
+        <div class="state-icon" aria-hidden="true">⚠️</div>
+        <h2>Unable to Load Resources</h2>
+        <p id="errorMessage">
+          Something went wrong while fetching books from the server.
+        </p>
+        <button type="button" id="retryBtn" class="btn btn-primary">
+          Try Again
+        </button>
+      </div>
+
+      <div id="emptyState" class="state-panel empty-state" hidden>
+        <div class="state-icon" aria-hidden="true">📚</div>
+        <h2 id="emptyStateTitle">No Resources Found</h2>
+        <p id="emptyStateMessage">
+          No books matched your current search or filter criteria.
+        </p>
+        <button type="button" id="emptyResetBtn" class="btn btn-primary">
+          Show All Resources
+        </button>
+      </div>
+
+      <section
+        id="catalogSection"
+        aria-label="Resource catalog"
+        class="catalog-section"
+        aria-busy="true"
+      >
+        <div id="booksGrid" class="books-grid"></div>
+      </section>
+
+      <nav
+        id="paginationSection"
+        class="pagination-bar"
+        aria-label="Library pagination"
+        hidden
+      >
+        <div class="pagination-info">
+          <span id="pageInfoText">Page 1 of 1</span>
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            id="prevPageBtn"
+            class="btn btn-secondary btn-sm"
+          >
+            &larr; Previous
+          </button>
+
+          <div id="pageNumbers" class="page-numbers"></div>
+
+          <button
+            type="button"
+            id="nextPageBtn"
+            class="btn btn-secondary btn-sm"
+          >
+            Next &rarr;
+          </button>
+        </div>
+      </nav>
+    </main>
+
+    <!-- Resource Details Modal -->
+    <div
+      id="bookDetailsModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detailsModalTitle"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <p class="tagline">RESOURCE DETAILS</p>
+            <h2 id="detailsModalTitle">Book Overview</h2>
+          </div>
+          <button
+            type="button"
+            id="closeDetailsModalBtn"
+            class="modal-close-btn"
+            aria-label="Close resource details"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div
+          id="detailsLoading"
+          class="modal-loading"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading resource details...</p>
+        </div>
+
+        <div id="detailsError" class="modal-error" role="alert" hidden>
+          <p id="detailsErrorText">Unable to load resource details.</p>
+          <button
+            type="button"
+            id="detailsRetryBtn"
+            class="btn btn-primary btn-sm"
+          >
+            Try Again
+          </button>
+        </div>
+
+        <div id="detailsContent" class="details-content" hidden>
+          <span id="detailsCategory" class="book-category-badge"></span>
+          <h3 id="detailsTitle" class="details-book-title"></h3>
+          <p id="detailsAuthor" class="details-book-author"></p>
+
+          <div class="details-description-block">
+            <h4>Description</h4>
+            <p id="detailsDescription" class="details-description"></p>
+          </div>
+
+          <dl id="detailsMetaList" class="details-meta-list" hidden></dl>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            id="modalCloseFooterBtn"
+            class="btn btn-secondary"
+          >
+            Close
+          </button>
+
+          <a
+            id="detailsOpenResourceLink"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary resource-open-btn"
+            hidden
+          >
+            Open Resource &nearr;
+          </a>
+
+          <span id="detailsUnavailableText" class="resource-unavailable" hidden>
+            Resource link unavailable
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/student-library.js"></script>
+  </body>
+</html>
