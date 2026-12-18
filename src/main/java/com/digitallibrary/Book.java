@@ -10,6 +10,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 @Entity
 @Table(name = "books")
 public class Book {
@@ -18,17 +22,29 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Book title is required")
+    @Size(min = 2, max = 150, message = "Title must be between 2 and 150 characters")
     private String title;
+
+    @NotBlank(message = "Author name is required")
+    @Size(min = 2, max = 100, message = "Author name must be between 2 and 100 characters")
     private String author;
 
+    @Size(max = 1000, message = "Description cannot exceed 1000 characters")
     @Column(length = 1000)
     private String description;
 
+    @NotBlank(message = "Book category is required")
     private String category;
 
+    @Pattern(
+    regexp = "^(https?://.+|/uploads/[^\\s]+)?$",
+    message = "Resource URL must be a valid HTTP/HTTPS URL or a local uploads path"
+   )
     @Column(length = 1000)
     private String resourceUrl;
 
+    // Approval and uploader information
     private String status = "PENDING";
     private Long uploadedByUserId;
     private String uploadedByName;
