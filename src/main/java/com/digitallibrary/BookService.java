@@ -1,9 +1,11 @@
 
 package com.digitallibrary;
 
+import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -264,11 +266,15 @@ public class BookService {
         });
     }
 
-    // Approve a book
+    // Approve a book only when its resource URL is valid
     public Optional<Book> approveBook(Long id) {
         return bookRepository.findById(id).map(book -> {
+
+            validateApprovalResourceUrl(book.getResourceUrl());
+
             book.setStatus(STATUS_APPROVED);
             book.setReviewNote(null);
+
             return bookRepository.save(book);
         });
     }
@@ -364,12 +370,63 @@ public class BookService {
 
         String url = normalizeUrl(book.getResourceUrl());
 
-        // Accept external URLs or locally uploaded PDF paths
-        if (url != null
-                && !url.matches("^(https?://.+|/uploads/[^\\s]+)$")) {
+        // A URL is optional during submission.
+        if (url != null && !isValidResourceUrl(url)) {
             throw new IllegalArgumentException(
                     "Resource URL must be a valid HTTP/HTTPS URL or a local uploads path."
             );
+        }
+    }
+
+    // Require a valid resource URL before approval
+    private void validateApprovalResourceUrl(String resourceUrl) {
+
+        String url = normalizeUrl(resourceUrl);
+
+        if (url == null || !isValidResourceUrl(url)) {
+            throw new IllegalArgumentException(
+                    "Cannot approve this book. A valid HTTP/HTTPS resource URL "
+                            + "or local /uploads/ file path is required."
+            );
+        }
+    }
+
+    // Validate external URLs and local uploads paths
+    private boolean isValidResourceUrl(String url) {
+
+        try {
+            URI uri = URI.create(url);
+
+            if (url.startsWith("/uploads/")) {
+                String path = uri.getPath();
+
+                if (path == null || path.length() <= "/uploads/".length()) {
+                    return false;
+                }
+
+                if (uri.getQuery() != null || uri.getFragment() != null) {
+                    return false;
+                }
+
+                String filePath = path.substring("/uploads/".length());
+
+                return !filePath.isBlank()
+                        && !filePath.contains("\\")
+                        && !filePath.contains("//")
+                        && !List.of(filePath.split("/")).contains("..");
+            }
+
+            String scheme = uri.getScheme();
+
+            return uri.isAbsolute()
+                    && scheme != null
+                    && (scheme.equalsIgnoreCase("http")
+                        || scheme.equalsIgnoreCase("https"))
+                    && uri.getHost() != null
+                    && !uri.getHost().isBlank();
+
+        } catch (IllegalArgumentException ex) {
+            return false;
         }
     }
 

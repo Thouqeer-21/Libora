@@ -37,6 +37,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(response);
     }
 
+    // Handle invalid business input, including approval URL validation
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalArgument(
+            IllegalArgumentException ex) {
+
+        return ResponseEntity.badRequest()
+                .body(Map.of(
+                        "message",
+                        ex.getMessage() != null
+                                ? ex.getMessage()
+                                : "Invalid request."
+                ));
+    }
+
     // Handle unauthorized access
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, String>> handleAccessDenied(

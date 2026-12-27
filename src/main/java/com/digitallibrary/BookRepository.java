@@ -6,10 +6,22 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
+
+    // Convert existing NULL statuses to PENDING without changing other statuses.
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE Book b
+        SET b.status = 'PENDING'
+        WHERE b.status IS NULL
+        """)
+    int updateNullStatusesToPending();
 
     // Get only approved books for public users
     @Query("""
