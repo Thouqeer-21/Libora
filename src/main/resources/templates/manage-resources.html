@@ -106,12 +106,6 @@
         <div id="pendingList" class="pending-list" hidden></div>
       </section>
 
-      <div class="temp-notice" role="note">
-        <strong>Preview Mode (Sample Data Only):</strong> All edits and
-        deletions made on this page are temporary in your browser session and
-        are <strong>not saved to the database</strong>.
-      </div>
-
       <section class="management-card" aria-label="Resource management">
         <div class="toolbar">
           <div class="toolbar-field toolbar-search">
@@ -124,9 +118,9 @@
           </div>
 
           <div class="toolbar-field">
-            <label for="branchFilter">Engineering Branch</label>
+            <label for="branchFilter">Category</label>
             <select id="branchFilter">
-              <option value="">All Branches</option>
+              <option value="">All Categories</option>
               <option value="Computer Science">Computer Science</option>
               <option value="Electrical Engineering">
                 Electrical Engineering
@@ -139,15 +133,12 @@
           </div>
 
           <div class="toolbar-field">
-            <label for="typeFilter">Resource Type</label>
-            <select id="typeFilter">
-              <option value="">All Resource Types</option>
-              <option value="Notes">Notes</option>
-              <option value="Textbook">Textbook</option>
-              <option value="Question Paper">Question Paper</option>
-              <option value="Presentation">Presentation</option>
-              <option value="Video">Video</option>
-              <option value="Reference Material">Reference Material</option>
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="">All Statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
             </select>
           </div>
 
@@ -155,11 +146,16 @@
             <button type="button" id="clearFiltersBtn" class="btn btn-secondary">
               Clear Filters
             </button>
+            <button type="button" id="refreshCatalogBtn" class="btn btn-secondary">
+              Refresh
+            </button>
           </div>
         </div>
 
         <div class="results-bar">
-          <p id="resultsCount" class="results-count" aria-live="polite"></p>
+          <p id="resultsCount" class="results-count" aria-live="polite">
+            Loading resources...
+          </p>
           <div
             id="actionStatus"
             class="action-status"
@@ -168,15 +164,39 @@
           ></div>
         </div>
 
-        <div class="table-wrapper" id="tableWrapper">
+        <div
+          id="catalogLoadingState"
+          class="pending-state-box"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading catalog resources...</p>
+        </div>
+
+        <div
+          id="catalogErrorState"
+          class="pending-state-box pending-error-box"
+          role="alert"
+          hidden
+        >
+          <p id="catalogErrorMessage">
+            Unable to load resources right now.
+          </p>
+          <button type="button" id="retryCatalogBtn" class="btn btn-primary btn-sm">
+            Try Again
+          </button>
+        </div>
+
+        <div class="table-wrapper" id="tableWrapper" hidden>
           <table class="resource-table">
             <thead>
               <tr>
                 <th scope="col">Resource Title</th>
-                <th scope="col">Engineering Branch</th>
-                <th scope="col">Subject</th>
-                <th scope="col">Resource Type</th>
+                <th scope="col">Category</th>
                 <th scope="col">Author</th>
+                <th scope="col">Status</th>
+                <th scope="col">Uploaded By</th>
                 <th scope="col" class="actions-col">Actions</th>
               </tr>
             </thead>
@@ -186,7 +206,7 @@
 
         <div id="emptyState" class="empty-state" hidden>
           <div class="empty-icon" aria-hidden="true">📚</div>
-          <h3>No Matching Resources Found</h3>
+          <h3 id="emptyStateTitle">No Matching Resources Found</h3>
           <p id="emptyStateText">
             No resources match your current search or filter criteria. Try
             clearing filters or adjusting your search query.
@@ -210,7 +230,7 @@
       <div class="modal-dialog modal-dialog-lg">
         <div class="modal-header">
           <div>
-            <p class="tagline">TEMPORARY EDIT</p>
+            <p class="tagline">EDIT RESOURCE</p>
             <h2 id="editModalTitle">Edit Resource</h2>
           </div>
           <button
@@ -253,7 +273,7 @@
 
             <div class="form-group">
               <label for="editBranch">
-                Engineering Branch
+                Category
                 <span class="required-mark" aria-hidden="true">*</span>
               </label>
               <select
@@ -261,7 +281,7 @@
                 aria-describedby="editBranchError"
                 required
               >
-                <option value="">Select an engineering branch</option>
+                <option value="">Select a category</option>
                 <option value="Computer Science">Computer Science</option>
                 <option value="Electrical Engineering">
                   Electrical Engineering
@@ -275,41 +295,31 @@
             </div>
 
             <div class="form-group">
-              <label for="editSubject">Subject</label>
-              <select id="editSubject">
-                <option value="">Select a subject</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="editType">Resource Type</label>
-              <select id="editType">
-                <option value="">Select a resource type</option>
-                <option value="Notes">Notes</option>
-                <option value="Textbook">Textbook</option>
-                <option value="Question Paper">Question Paper</option>
-                <option value="Presentation">Presentation</option>
-                <option value="Video">Video</option>
-                <option value="Reference Material">Reference Material</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="editAuthor">Author</label>
+              <label for="editAuthor">
+                Author
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
               <input
                 type="text"
                 id="editAuthor"
                 placeholder="Enter author name"
+                aria-describedby="editAuthorError"
+                required
               />
+              <span class="field-error" id="editAuthorError"></span>
             </div>
 
             <div class="form-group form-group-full">
-              <label for="editUrl">Resource URL</label>
+              <label for="editUrl">
+                Resource URL
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
               <input
-                type="url"
+                type="text"
                 id="editUrl"
-                placeholder="https://example.com/resource.pdf"
+                placeholder="https://example.com/resource.pdf or /uploads/file.pdf"
                 aria-describedby="editUrlError"
+                required
               />
               <span class="field-error" id="editUrlError"></span>
             </div>
@@ -329,8 +339,8 @@
             >
               Cancel
             </button>
-            <button type="submit" class="btn btn-primary">
-              Save Temporary Changes
+            <button type="submit" id="saveEditBtn" class="btn btn-primary">
+              Save Changes
             </button>
           </div>
         </form>
@@ -364,14 +374,19 @@
 
         <div class="modal-body">
           <p class="delete-prompt">
-            Are you sure you want to remove
+            Are you sure you want to permanently delete
             <strong id="deleteResourceTitle">this resource</strong> from the
-            displayed sample list?
+            LIBORA database?
           </p>
           <p class="delete-note">
-            This change is temporary in your current browser view and does not
-            affect any database records.
+            This removes the resource record and associated borrow records and
+            cannot be undone.
           </p>
+          <div
+            id="deleteModalStatus"
+            class="modal-status"
+            role="alert"
+          ></div>
         </div>
 
         <div class="modal-footer">

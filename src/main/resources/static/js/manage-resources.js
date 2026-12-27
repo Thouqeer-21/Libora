@@ -1,163 +1,35 @@
 (function () {
-  const BRANCH_SUBJECTS = {
-    "Computer Science": [
-      "Data Structures & Algorithms",
-      "Operating Systems",
-      "Database Management Systems",
-      "Computer Networks",
-      "Object-Oriented Programming",
-      "Software Engineering",
-    ],
-    "Electrical Engineering": [
-      "Circuit Theory & Analysis",
-      "Digital Electronics",
-      "Analog Electronics",
-      "Power Systems",
-      "Control Systems",
-      "Signals & Systems",
-    ],
-    "Mechanical Engineering": [
-      "Engineering Mechanics",
-      "Thermodynamics",
-      "Fluid Mechanics",
-      "Strength of Materials",
-      "Machine Design",
-      "Manufacturing Processes",
-    ],
-    "Civil Engineering": [
-      "Structural Analysis",
-      "Concrete & Steel Design",
-      "Geotechnical Engineering",
-      "Surveying & Geomatics",
-      "Transportation Engineering",
-      "Hydrology & Hydraulics",
-    ],
+  const BOOKS_API = {
+    all: "/api/books/all",
+    pending: "/api/books/pending",
+    byId: function (id) {
+      return "/api/books/" + encodeURIComponent(String(id));
+    },
+    approve: function (id) {
+      return "/api/books/" + encodeURIComponent(String(id)) + "/approve";
+    },
+    reject: function (id) {
+      return "/api/books/" + encodeURIComponent(String(id)) + "/reject";
+    },
   };
-
-  let sampleResources = [
-    {
-      id: 1,
-      title: "Data Structures & Algorithms Complete Notes",
-      description:
-        "Comprehensive lecture notes covering trees, graphs, sorting, and dynamic programming.",
-      branch: "Computer Science",
-      subject: "Data Structures & Algorithms",
-      type: "Notes",
-      url: "https://libora.example.edu/cs/dsa-complete-notes.pdf",
-      author: "Prof. Ananya Rao",
-    },
-    {
-      id: 2,
-      title: "Operating System Concepts & Process Scheduling",
-      description:
-        "Reference textbook chapters on CPU scheduling, deadlocks, and virtual memory.",
-      branch: "Computer Science",
-      subject: "Operating Systems",
-      type: "Textbook",
-      url: "https://libora.example.edu/cs/os-concepts.pdf",
-      author: "Dr. Vikram Mehta",
-    },
-    {
-      id: 3,
-      title: "DBMS Semester Question Paper Bank (2022–2025)",
-      description:
-        "Solved previous-year exam questions on normalization, SQL, and transactions.",
-      branch: "Computer Science",
-      subject: "Database Management Systems",
-      type: "Question Paper",
-      url: "https://libora.example.edu/cs/dbms-question-papers.pdf",
-      author: "Dept. of CSE",
-    },
-    {
-      id: 4,
-      title: "Digital Logic & Sequential Circuits Slides",
-      description:
-        "Visual slide deck covering Karnaugh maps, flip-flops, counters, and state machines.",
-      branch: "Electrical Engineering",
-      subject: "Digital Electronics",
-      type: "Presentation",
-      url: "https://libora.example.edu/ee/digital-logic-slides.pdf",
-      author: "Prof. Kavita Nair",
-    },
-    {
-      id: 5,
-      title: "Power Systems Load Flow & Fault Analysis",
-      description:
-        "Guided video lecture series on per-unit systems, bus admittance, and fault studies.",
-      branch: "Electrical Engineering",
-      subject: "Power Systems",
-      type: "Video",
-      url: "https://libora.example.edu/ee/power-systems-video",
-      author: "Dr. Rajesh Kulkarni",
-    },
-    {
-      id: 6,
-      title: "Engineering Thermodynamics Laws & Cycles",
-      description:
-        "Structured study notes on entropy, Carnot cycles, Rankine cycles, and steam tables.",
-      branch: "Mechanical Engineering",
-      subject: "Thermodynamics",
-      type: "Notes",
-      url: "https://libora.example.edu/me/thermodynamics-notes.pdf",
-      author: "Prof. S. Deshmukh",
-    },
-    {
-      id: 7,
-      title: "Fluid Mechanics & Boundary Layer Reference",
-      description:
-        "Formula handbook and solved numerical examples for laminar and turbulent flows.",
-      branch: "Mechanical Engineering",
-      subject: "Fluid Mechanics",
-      type: "Reference Material",
-      url: "https://libora.example.edu/me/fluid-mechanics-ref.pdf",
-      author: "Dr. Neha Verma",
-    },
-    {
-      id: 8,
-      title: "Machine Design Shafts & Gears Problem Set",
-      description:
-        "University question papers and worked design calculations for machine elements.",
-      branch: "Mechanical Engineering",
-      subject: "Machine Design",
-      type: "Question Paper",
-      url: "https://libora.example.edu/me/machine-design-papers.pdf",
-      author: "Prof. Arjun Kapoor",
-    },
-    {
-      id: 9,
-      title: "Structural Analysis & Indeterminate Trusses",
-      description:
-        "Textbook guide covering moment distribution, slope deflection, and matrix methods.",
-      branch: "Civil Engineering",
-      subject: "Structural Analysis",
-      type: "Textbook",
-      url: "https://libora.example.edu/ce/structural-analysis.pdf",
-      author: "Dr. Meera Iyer",
-    },
-    {
-      id: 10,
-      title: "Geotechnical Soil Mechanics Lab Manual",
-      description:
-        "Step-by-step reference manual for compaction, shear strength, and consolidation tests.",
-      branch: "Civil Engineering",
-      subject: "Geotechnical Engineering",
-      type: "Reference Material",
-      url: "https://libora.example.edu/ce/geotech-lab-manual.pdf",
-      author: "Prof. Harish Menon",
-    },
-  ];
 
   // Filter & table DOM references
   const searchInput = document.getElementById("searchInput");
   const branchFilter = document.getElementById("branchFilter");
-  const typeFilter = document.getElementById("typeFilter");
+  const statusFilter = document.getElementById("statusFilter");
   const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const refreshCatalogBtn = document.getElementById("refreshCatalogBtn");
   const emptyResetBtn = document.getElementById("emptyResetBtn");
   const resultsCount = document.getElementById("resultsCount");
   const actionStatus = document.getElementById("actionStatus");
+  const catalogLoadingState = document.getElementById("catalogLoadingState");
+  const catalogErrorState = document.getElementById("catalogErrorState");
+  const catalogErrorMessage = document.getElementById("catalogErrorMessage");
+  const retryCatalogBtn = document.getElementById("retryCatalogBtn");
   const tableWrapper = document.getElementById("tableWrapper");
   const tableBody = document.getElementById("resourceTableBody");
   const emptyState = document.getElementById("emptyState");
+  const emptyStateTitle = document.getElementById("emptyStateTitle");
   const emptyStateText = document.getElementById("emptyStateText");
 
   // Edit modal DOM references
@@ -167,20 +39,21 @@
   const editTitle = document.getElementById("editTitle");
   const editDescription = document.getElementById("editDescription");
   const editBranch = document.getElementById("editBranch");
-  const editSubject = document.getElementById("editSubject");
-  const editType = document.getElementById("editType");
-  const editUrl = document.getElementById("editUrl");
   const editAuthor = document.getElementById("editAuthor");
+  const editUrl = document.getElementById("editUrl");
   const editTitleError = document.getElementById("editTitleError");
   const editBranchError = document.getElementById("editBranchError");
+  const editAuthorError = document.getElementById("editAuthorError");
   const editUrlError = document.getElementById("editUrlError");
   const editModalStatus = document.getElementById("editModalStatus");
   const closeEditModalBtn = document.getElementById("closeEditModalBtn");
   const cancelEditBtn = document.getElementById("cancelEditBtn");
+  const saveEditBtn = document.getElementById("saveEditBtn");
 
   // Delete modal DOM references
   const deleteModal = document.getElementById("deleteModal");
   const deleteResourceTitle = document.getElementById("deleteResourceTitle");
+  const deleteModalStatus = document.getElementById("deleteModalStatus");
   const closeDeleteModalBtn = document.getElementById("closeDeleteModalBtn");
   const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
   const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
@@ -196,46 +69,169 @@
   const pendingEmptyState = document.getElementById("pendingEmptyState");
   const pendingList = document.getElementById("pendingList");
 
-  const PENDING_API = {
-    list: "/api/books/pending",
-    approve: function (id) {
-      return "/api/books/" + encodeURIComponent(String(id)) + "/approve";
-    },
-    reject: function (id) {
-      return "/api/books/" + encodeURIComponent(String(id)) + "/reject";
-    },
-  };
-
+  let allResources = [];
   let pendingBooks = [];
   const processingPendingIds = new Set();
+  let isFetchingCatalog = false;
   let isFetchingPending = false;
+  let hasLoadedCatalog = false;
+  let isSavingEdit = false;
+  let isDeletingResource = false;
   let pendingDeleteId = null;
   let lastFocusedElement = null;
 
-  function showActionStatus(message) {
+  function normalizeStatus(rawStatus) {
+    if (rawStatus === null || rawStatus === undefined) {
+      // Matches BookRepository visibility rule: NULL status is treated as approved.
+      return "APPROVED";
+    }
+    const upper = String(rawStatus).trim().toUpperCase();
+    if (!upper) {
+      return "APPROVED";
+    }
+    return upper;
+  }
+
+  function getStatusBadgeClass(status) {
+    if (status === "APPROVED") {
+      return "status-badge status-approved";
+    }
+    if (status === "REJECTED") {
+      return "status-badge status-rejected";
+    }
+    return "status-badge";
+  }
+
+  function resolveSafeResourceUrl(rawUrl) {
+    if (typeof rawUrl !== "string") {
+      return null;
+    }
+
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed.startsWith("//")) {
+      return null;
+    }
+
+    try {
+      const parsed = new URL(trimmed, window.location.origin);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        return null;
+      }
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function isValidResourceUrlInput(rawUrl) {
+    if (!rawUrl || rawUrl.startsWith("//")) {
+      return false;
+    }
+    return /^https?:\/\/.+/i.test(rawUrl) || /^\/uploads\/[^\s]+$/.test(rawUrl) || /^\/[^\s]+$/.test(rawUrl);
+  }
+
+  function formatUploadDate(rawDate) {
+    if (!rawDate) {
+      return "—";
+    }
+    const parsed = new Date(rawDate);
+    if (Number.isNaN(parsed.getTime())) {
+      return String(rawDate);
+    }
+    return parsed.toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function showActionStatus(type, message) {
     if (!message) {
       actionStatus.className = "action-status";
       actionStatus.textContent = "";
       return;
     }
     actionStatus.textContent = message;
-    actionStatus.className = "action-status is-visible status-info";
+    actionStatus.className = "action-status is-visible " + type;
+  }
+
+  function showPendingStatus(type, message) {
+    if (!message) {
+      pendingStatus.className = "action-status pending-status";
+      pendingStatus.textContent = "";
+      return;
+    }
+    pendingStatus.textContent = message;
+    pendingStatus.className =
+      "action-status pending-status is-visible " + type;
+  }
+
+  function updatePendingCountBadge(count) {
+    pendingCountBadge.textContent = String(count) + " Pending";
+  }
+
+  async function parseApiResponse(response) {
+    const data =
+      response.status === 204
+        ? null
+        : await response.json().catch(function () {
+            return null;
+          });
+
+    if (!response.ok) {
+      const message =
+        data && typeof data.message === "string" && data.message.trim()
+          ? data.message.trim()
+          : "Request failed with status " + response.status + ".";
+      throw new Error(message);
+    }
+
+    return data;
+  }
+
+  function ensureSelectOption(selectEl, value) {
+    if (!selectEl || !value) {
+      return;
+    }
+    const exists = Array.prototype.some.call(selectEl.options, function (opt) {
+      return opt.value === value;
+    });
+    if (!exists) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      selectEl.appendChild(option);
+    }
+  }
+
+  function syncCategoryFilterOptions(books) {
+    books.forEach(function (book) {
+      if (book && typeof book.category === "string" && book.category.trim()) {
+        ensureSelectOption(branchFilter, book.category.trim());
+      }
+    });
   }
 
   function getFilteredResources() {
     const query = searchInput.value.trim().toLowerCase();
-    const selectedBranch = branchFilter.value;
-    const selectedType = typeFilter.value;
+    const selectedCategory = branchFilter.value.trim().toLowerCase();
+    const selectedStatus = statusFilter.value.trim().toUpperCase();
 
-    return sampleResources.filter(function (item) {
+    return allResources.filter(function (item) {
+      const title = typeof item.title === "string" ? item.title.toLowerCase() : "";
+      const author = typeof item.author === "string" ? item.author.toLowerCase() : "";
+      const category =
+        typeof item.category === "string" ? item.category.trim().toLowerCase() : "";
+      const status = normalizeStatus(item.status);
+
       const matchesQuery =
-        !query ||
-        item.title.toLowerCase().includes(query) ||
-        item.author.toLowerCase().includes(query);
-      const matchesBranch = !selectedBranch || item.branch === selectedBranch;
-      const matchesType = !selectedType || item.type === selectedType;
+        !query || title.includes(query) || author.includes(query);
+      const matchesCategory = !selectedCategory || category === selectedCategory;
+      const matchesStatus = !selectedStatus || status === selectedStatus;
 
-      return matchesQuery && matchesBranch && matchesType;
+      return matchesQuery && matchesCategory && matchesStatus;
     });
   }
 
@@ -249,27 +245,33 @@
   }
 
   function renderResources() {
+    if (!hasLoadedCatalog) {
+      return;
+    }
+
     const filtered = getFilteredResources();
-    const total = sampleResources.length;
+    const total = allResources.length;
 
     resultsCount.textContent =
       "Showing " +
       filtered.length +
       " of " +
       total +
-      (total === 1 ? " sample resource" : " sample resources");
+      (total === 1 ? " resource" : " resources");
 
-    tableBody.innerHTML = "";
+    tableBody.textContent = "";
 
     if (filtered.length === 0) {
       tableWrapper.hidden = true;
       emptyState.hidden = false;
 
       if (total === 0) {
+        emptyStateTitle.textContent = "No Resources in Catalog";
         emptyStateText.textContent =
-          "All sample resources have been removed from this preview session. Refresh the page to reload the sample dataset.";
+          "There are currently no resources saved in the database. Add a resource to populate the catalog.";
         emptyResetBtn.hidden = true;
       } else {
+        emptyStateTitle.textContent = "No Matching Resources Found";
         emptyStateText.textContent =
           "No resources match your current search or filter criteria. Try clearing filters or adjusting your search query.";
         emptyResetBtn.hidden = false;
@@ -280,8 +282,11 @@
     tableWrapper.hidden = false;
     emptyState.hidden = true;
 
+    const fragment = document.createDocumentFragment();
     filtered.forEach(function (resource) {
       const row = document.createElement("tr");
+      const hasValidId = resource.id !== undefined && resource.id !== null;
+      const status = normalizeStatus(resource.status);
 
       // Title + optional description preview
       const titleCell = document.createElement("td");
@@ -289,96 +294,171 @@
 
       const titleSpan = document.createElement("span");
       titleSpan.className = "resource-title-main";
-      titleSpan.textContent = resource.title;
+      titleSpan.textContent =
+        typeof resource.title === "string" && resource.title.trim()
+          ? resource.title.trim()
+          : "Untitled Resource";
       titleCell.appendChild(titleSpan);
 
-      if (resource.description) {
+      if (typeof resource.description === "string" && resource.description.trim()) {
         const descSpan = document.createElement("span");
         descSpan.className = "resource-desc-preview";
-        descSpan.textContent = resource.description;
+        descSpan.textContent = resource.description.trim();
         titleCell.appendChild(descSpan);
       }
 
-      const branchCell = document.createElement("td");
-      branchCell.textContent = resource.branch;
-
-      const subjectCell = document.createElement("td");
-      subjectCell.textContent = resource.subject || "—";
-
-      const typeCell = document.createElement("td");
-      if (resource.type) {
+      // Category
+      const categoryCell = document.createElement("td");
+      if (typeof resource.category === "string" && resource.category.trim()) {
         const badge = document.createElement("span");
         badge.className = "type-badge";
-        badge.textContent = resource.type;
-        typeCell.appendChild(badge);
+        badge.textContent = resource.category.trim();
+        categoryCell.appendChild(badge);
       } else {
-        typeCell.textContent = "—";
+        categoryCell.textContent = "—";
       }
 
+      // Author
       const authorCell = document.createElement("td");
-      authorCell.textContent = resource.author || "—";
+      authorCell.textContent =
+        typeof resource.author === "string" && resource.author.trim()
+          ? resource.author.trim()
+          : "—";
 
+      // Status
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+      statusBadge.className = getStatusBadgeClass(status);
+      statusBadge.textContent = status;
+      statusCell.appendChild(statusBadge);
+
+      // Uploaded By (+ upload date preview)
+      const uploaderCell = document.createElement("td");
+      const uploaderName = document.createElement("span");
+      uploaderName.className = "resource-title-main";
+      uploaderName.textContent =
+        typeof resource.uploadedByName === "string" && resource.uploadedByName.trim()
+          ? resource.uploadedByName.trim()
+          : "—";
+      uploaderCell.appendChild(uploaderName);
+
+      if (resource.createdAt) {
+        const dateSpan = document.createElement("span");
+        dateSpan.className = "resource-desc-preview";
+        dateSpan.textContent = formatUploadDate(resource.createdAt);
+        uploaderCell.appendChild(dateSpan);
+      }
+
+      // Actions
       const actionsCell = document.createElement("td");
       const actionsWrap = document.createElement("div");
       actionsWrap.className = "row-actions";
 
-      actionsWrap.appendChild(
-        createActionButton("Edit", "btn btn-sm btn-edit", function (event) {
+      const editBtn = createActionButton(
+        "Edit",
+        "btn btn-sm btn-edit",
+        function (event) {
           openEditModal(resource.id, event.currentTarget);
-        })
+        },
       );
+      editBtn.disabled = !hasValidId;
+      if (hasValidId) {
+        editBtn.setAttribute("data-edit-id", String(resource.id));
+      }
 
-      actionsWrap.appendChild(
-        createActionButton("Delete", "btn btn-sm btn-delete", function (event) {
+      const deleteBtn = createActionButton(
+        "Delete",
+        "btn btn-sm btn-delete",
+        function (event) {
           openDeleteModal(resource.id, event.currentTarget);
-        })
+        },
       );
+      deleteBtn.disabled = !hasValidId;
+      if (hasValidId) {
+        deleteBtn.setAttribute("data-delete-id", String(resource.id));
+      }
 
-      // Preserve resource id on action buttons for focus restoration after re-render
-      actionsWrap.firstChild.setAttribute("data-edit-id", String(resource.id));
-      actionsWrap.lastChild.setAttribute("data-delete-id", String(resource.id));
-
+      actionsWrap.appendChild(editBtn);
+      actionsWrap.appendChild(deleteBtn);
       actionsCell.appendChild(actionsWrap);
 
       row.appendChild(titleCell);
-      row.appendChild(branchCell);
-      row.appendChild(subjectCell);
-      row.appendChild(typeCell);
+      row.appendChild(categoryCell);
       row.appendChild(authorCell);
+      row.appendChild(statusCell);
+      row.appendChild(uploaderCell);
       row.appendChild(actionsCell);
 
-      tableBody.appendChild(row);
+      fragment.appendChild(row);
     });
+
+    tableBody.appendChild(fragment);
   }
 
-  function populateEditSubjects(branch, selectedSubject) {
-    editSubject.innerHTML = "";
-    const subjects = BRANCH_SUBJECTS[branch] || [];
-
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-
-    if (subjects.length === 0) {
-      placeholder.textContent = "Select an engineering branch first";
-      editSubject.appendChild(placeholder);
-      editSubject.disabled = true;
+  async function fetchAllResources(options) {
+    const opts = options || {};
+    if (isFetchingCatalog) {
       return;
     }
 
-    placeholder.textContent = "Select a subject";
-    editSubject.appendChild(placeholder);
+    isFetchingCatalog = true;
+    refreshCatalogBtn.disabled = true;
 
-    subjects.forEach(function (subject) {
-      const option = document.createElement("option");
-      option.value = subject;
-      option.textContent = subject;
-      if (subject === selectedSubject) {
-        option.selected = true;
+    if (!opts.preserveStatus) {
+      showActionStatus("", "");
+    }
+
+    if (!opts.silentLoading) {
+      catalogLoadingState.hidden = false;
+      catalogErrorState.hidden = true;
+      emptyState.hidden = true;
+      tableWrapper.hidden = true;
+      resultsCount.textContent = "Loading resources...";
+    }
+
+    try {
+      const response = await fetch(BOOKS_API.all, {
+        method: "GET",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      const data = await parseApiResponse(response);
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected response format while loading resources.");
       }
-      editSubject.appendChild(option);
-    });
 
-    editSubject.disabled = false;
+      allResources = data;
+      hasLoadedCatalog = true;
+      syncCategoryFilterOptions(allResources);
+      catalogLoadingState.hidden = true;
+      catalogErrorState.hidden = true;
+      renderResources();
+    } catch (error) {
+      catalogLoadingState.hidden = true;
+      if (opts.silentLoading) {
+        showActionStatus(
+          "status-error",
+          (opts.successPrefix ? opts.successPrefix + " However, refreshing the table failed: " : "") +
+            (error && error.message ? error.message : "Unable to refresh resources."),
+        );
+      } else {
+        hasLoadedCatalog = false;
+        tableWrapper.hidden = true;
+        emptyState.hidden = true;
+        catalogErrorState.hidden = false;
+        resultsCount.textContent = "Unable to load resources.";
+        catalogErrorMessage.textContent =
+          error && error.message
+            ? error.message
+            : "Unable to load resources right now.";
+      }
+    } finally {
+      isFetchingCatalog = false;
+      refreshCatalogBtn.disabled = false;
+    }
   }
 
   function setEditFieldError(inputEl, errorEl, message) {
@@ -395,21 +475,31 @@
   function clearEditValidation() {
     setEditFieldError(editTitle, editTitleError, "");
     setEditFieldError(editBranch, editBranchError, "");
+    setEditFieldError(editAuthor, editAuthorError, "");
     setEditFieldError(editUrl, editUrlError, "");
     editModalStatus.className = "modal-status";
     editModalStatus.textContent = "";
   }
 
-  function isValidHttpUrl(rawUrl) {
-    try {
-      const parsed = new URL(rawUrl);
-      return (
-        (parsed.protocol === "http:" || parsed.protocol === "https:") &&
-        Boolean(parsed.hostname)
-      );
-    } catch {
-      return false;
-    }
+  function setEditBusy(busy) {
+    isSavingEdit = busy;
+    saveEditBtn.disabled = busy;
+    saveEditBtn.textContent = busy ? "Saving..." : "Save Changes";
+    cancelEditBtn.disabled = busy;
+    closeEditModalBtn.disabled = busy;
+    editTitle.disabled = busy;
+    editDescription.disabled = busy;
+    editBranch.disabled = busy;
+    editAuthor.disabled = busy;
+    editUrl.disabled = busy;
+  }
+
+  function setDeleteBusy(busy) {
+    isDeletingResource = busy;
+    confirmDeleteBtn.disabled = busy;
+    confirmDeleteBtn.textContent = busy ? "Deleting..." : "Delete Resource";
+    cancelDeleteBtn.disabled = busy;
+    closeDeleteModalBtn.disabled = busy;
   }
 
   function syncBodyScrollLock() {
@@ -477,23 +567,30 @@
   }
 
   function openEditModal(resourceId, triggerEl) {
-    const resource = sampleResources.find(function (item) {
+    const resource = allResources.find(function (item) {
       return item.id === resourceId;
     });
-    if (!resource) {
+    if (!resource || isSavingEdit || isDeletingResource) {
       return;
     }
 
     lastFocusedElement = triggerEl || document.activeElement;
     clearEditValidation();
+    setEditBusy(false);
+
     editResourceId.value = String(resource.id);
-    editTitle.value = resource.title;
-    editDescription.value = resource.description || "";
-    editBranch.value = resource.branch;
-    populateEditSubjects(resource.branch, resource.subject || "");
-    editType.value = resource.type || "";
-    editUrl.value = resource.url || "";
-    editAuthor.value = resource.author || "";
+    editTitle.value = typeof resource.title === "string" ? resource.title : "";
+    editDescription.value =
+      typeof resource.description === "string" ? resource.description : "";
+
+    const catValue =
+      typeof resource.category === "string" ? resource.category.trim() : "";
+    ensureSelectOption(editBranch, catValue);
+    editBranch.value = catValue;
+
+    editAuthor.value = typeof resource.author === "string" ? resource.author : "";
+    editUrl.value =
+      typeof resource.resourceUrl === "string" ? resource.resourceUrl : "";
 
     editModal.hidden = false;
     syncBodyScrollLock();
@@ -501,6 +598,9 @@
   }
 
   function closeEditModal(shouldRestoreFocus) {
+    if (isSavingEdit) {
+      return;
+    }
     editModal.hidden = true;
     clearEditValidation();
     syncBodyScrollLock();
@@ -510,23 +610,35 @@
   }
 
   function openDeleteModal(resourceId, triggerEl) {
-    const resource = sampleResources.find(function (item) {
+    const resource = allResources.find(function (item) {
       return item.id === resourceId;
     });
-    if (!resource) {
+    if (!resource || isSavingEdit || isDeletingResource) {
       return;
     }
 
     lastFocusedElement = triggerEl || document.activeElement;
     pendingDeleteId = resource.id;
-    deleteResourceTitle.textContent = '"' + resource.title + '"';
+    deleteModalStatus.className = "modal-status";
+    deleteModalStatus.textContent = "";
+    setDeleteBusy(false);
+    deleteResourceTitle.textContent =
+      typeof resource.title === "string" && resource.title.trim()
+        ? '"' + resource.title.trim() + '"'
+        : "Resource #" + String(resource.id);
+
     deleteModal.hidden = false;
     syncBodyScrollLock();
-    confirmDeleteBtn.focus();
+    cancelDeleteBtn.focus();
   }
 
   function closeDeleteModal(shouldRestoreFocus) {
+    if (isDeletingResource) {
+      return;
+    }
     deleteModal.hidden = true;
+    deleteModalStatus.className = "modal-status";
+    deleteModalStatus.textContent = "";
     pendingDeleteId = null;
     syncBodyScrollLock();
     if (shouldRestoreFocus !== false) {
@@ -535,73 +647,98 @@
   }
 
   function handleFilterChange() {
-    showActionStatus("");
+    showActionStatus("", "");
     renderResources();
   }
 
   function clearAllFilters() {
     searchInput.value = "";
     branchFilter.value = "";
-    typeFilter.value = "";
+    statusFilter.value = "";
     renderResources();
-    showActionStatus("Filters cleared.");
+    showActionStatus("status-info", "Filters cleared.");
   }
 
   // Event listeners: search & filters
   searchInput.addEventListener("input", handleFilterChange);
   branchFilter.addEventListener("change", handleFilterChange);
-  typeFilter.addEventListener("change", handleFilterChange);
+  statusFilter.addEventListener("change", handleFilterChange);
   clearFiltersBtn.addEventListener("click", clearAllFilters);
   emptyResetBtn.addEventListener("click", clearAllFilters);
+  refreshCatalogBtn.addEventListener("click", function () {
+    fetchAllResources();
+  });
+  retryCatalogBtn.addEventListener("click", function () {
+    fetchAllResources();
+  });
 
   // Event listeners: edit modal
   editBranch.addEventListener("change", function () {
-    populateEditSubjects(editBranch.value, "");
     if (editBranch.value.trim()) {
       setEditFieldError(editBranch, editBranchError, "");
     }
   });
-
   editTitle.addEventListener("input", function () {
     if (editTitle.value.trim()) {
       setEditFieldError(editTitle, editTitleError, "");
     }
   });
-
+  editAuthor.addEventListener("input", function () {
+    if (editAuthor.value.trim()) {
+      setEditFieldError(editAuthor, editAuthorError, "");
+    }
+  });
   editUrl.addEventListener("input", function () {
     const val = editUrl.value.trim();
-    if (!val || isValidHttpUrl(val)) {
+    if (val && isValidResourceUrlInput(val)) {
       setEditFieldError(editUrl, editUrlError, "");
     }
   });
 
-  editForm.addEventListener("submit", function (event) {
+  editForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+    if (isSavingEdit) {
+      return;
+    }
     clearEditValidation();
 
     const titleVal = editTitle.value.trim();
-    const branchVal = editBranch.value.trim();
+    const categoryVal = editBranch.value.trim();
+    const authorVal = editAuthor.value.trim();
     const urlVal = editUrl.value.trim();
+    const descVal = editDescription.value.trim();
     const errors = [];
     let firstInvalidField = null;
 
     if (!titleVal) {
-      const msg = "Resource Title is required.";
+      const msg = "Book title is required.";
       setEditFieldError(editTitle, editTitleError, msg);
       errors.push(msg);
       firstInvalidField = firstInvalidField || editTitle;
     }
 
-    if (!branchVal) {
-      const msg = "Engineering Branch is required.";
+    if (!categoryVal) {
+      const msg = "Category is required.";
       setEditFieldError(editBranch, editBranchError, msg);
       errors.push(msg);
       firstInvalidField = firstInvalidField || editBranch;
     }
 
-    if (urlVal && !isValidHttpUrl(urlVal)) {
+    if (!authorVal) {
+      const msg = "Author name is required.";
+      setEditFieldError(editAuthor, editAuthorError, msg);
+      errors.push(msg);
+      firstInvalidField = firstInvalidField || editAuthor;
+    }
+
+    if (!urlVal) {
+      const msg = "Resource URL is required.";
+      setEditFieldError(editUrl, editUrlError, msg);
+      errors.push(msg);
+      firstInvalidField = firstInvalidField || editUrl;
+    } else if (!isValidResourceUrlInput(urlVal)) {
       const msg =
-        "Please enter a valid URL starting with http:// or https://.";
+        "Please enter a valid http(s) URL or a local /uploads/ path.";
       setEditFieldError(editUrl, editUrlError, msg);
       errors.push(msg);
       firstInvalidField = firstInvalidField || editUrl;
@@ -616,38 +753,61 @@
       return;
     }
 
-    const idNum = Number(editResourceId.value);
-    const index = sampleResources.findIndex(function (item) {
-      return item.id === idNum;
-    });
+    const idValue = editResourceId.value;
+    setEditBusy(true);
 
-    if (index === -1) {
-      closeEditModal(true);
-      return;
+    try {
+      const response = await fetch(BOOKS_API.byId(idValue), {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          title: titleVal,
+          author: authorVal,
+          category: categoryVal,
+          resourceUrl: urlVal,
+          description: descVal,
+        }),
+      });
+
+      const updated = await parseApiResponse(response);
+      setEditBusy(false);
+      closeEditModal(false);
+
+      const savedTitle =
+        updated && typeof updated.title === "string" && updated.title.trim()
+          ? updated.title.trim()
+          : titleVal;
+      const successMsg = 'Updated "' + savedTitle + '" successfully.';
+      showActionStatus("status-success", successMsg);
+
+      await Promise.all([
+        fetchAllResources({
+          preserveStatus: true,
+          silentLoading: true,
+          successPrefix: successMsg,
+        }),
+        fetchPendingRequests({
+          preserveStatus: true,
+          silentLoading: true,
+        }),
+      ]);
+
+      const updatedEditBtn = tableBody.querySelector(
+        '[data-edit-id="' + String(idValue) + '"]',
+      );
+      restoreTriggerFocus(updatedEditBtn || searchInput);
+    } catch (error) {
+      setEditBusy(false);
+      editModalStatus.textContent =
+        error && error.message
+          ? error.message
+          : "Failed to save changes. Please try again.";
+      editModalStatus.className = "modal-status is-visible";
     }
-
-    sampleResources[index] = {
-      id: idNum,
-      title: titleVal,
-      description: editDescription.value.trim(),
-      branch: branchVal,
-      subject: editSubject.value,
-      type: editType.value,
-      url: urlVal,
-      author: editAuthor.value.trim(),
-    };
-
-    closeEditModal(false);
-    renderResources();
-    showActionStatus(
-      'Updated "' +
-        titleVal +
-        '" in preview sample data (temporary only — not saved to database).'
-    );
-    const updatedEditBtn = tableBody.querySelector(
-      '[data-edit-id="' + idNum + '"]'
-    );
-    restoreTriggerFocus(updatedEditBtn || searchInput);
   });
 
   closeEditModalBtn.addEventListener("click", function () {
@@ -663,30 +823,62 @@
   });
 
   // Event listeners: delete modal
-  confirmDeleteBtn.addEventListener("click", function () {
-    if (pendingDeleteId === null) {
-      closeDeleteModal(true);
+  confirmDeleteBtn.addEventListener("click", async function () {
+    if (pendingDeleteId === null || isDeletingResource) {
       return;
     }
 
-    const target = sampleResources.find(function (item) {
-      return item.id === pendingDeleteId;
+    const targetId = pendingDeleteId;
+    const target = allResources.find(function (item) {
+      return item.id === targetId;
     });
+    const removedTitle =
+      target && typeof target.title === "string" && target.title.trim()
+        ? target.title.trim()
+        : "Resource #" + String(targetId);
 
-    sampleResources = sampleResources.filter(function (item) {
-      return item.id !== pendingDeleteId;
-    });
+    setDeleteBusy(true);
+    deleteModalStatus.className = "modal-status";
+    deleteModalStatus.textContent = "";
 
-    const removedTitle = target ? target.title : "Resource";
-    closeDeleteModal(false);
-    renderResources();
-    showActionStatus(
-      'Removed "' +
-        removedTitle +
-        '" from preview sample data (temporary only — not saved to database).'
-    );
-    lastFocusedElement = null;
-    restoreTriggerFocus(searchInput);
+    try {
+      const response = await fetch(BOOKS_API.byId(targetId), {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      await parseApiResponse(response);
+      setDeleteBusy(false);
+      closeDeleteModal(false);
+
+      const successMsg = 'Deleted "' + removedTitle + '" successfully.';
+      showActionStatus("status-success", successMsg);
+
+      await Promise.all([
+        fetchAllResources({
+          preserveStatus: true,
+          silentLoading: true,
+          successPrefix: successMsg,
+        }),
+        fetchPendingRequests({
+          preserveStatus: true,
+          silentLoading: true,
+        }),
+      ]);
+
+      lastFocusedElement = null;
+      restoreTriggerFocus(searchInput);
+    } catch (error) {
+      setDeleteBusy(false);
+      deleteModalStatus.textContent =
+        error && error.message
+          ? error.message
+          : "Failed to delete resource. Please try again.";
+      deleteModalStatus.className = "modal-status is-visible";
+    }
   });
 
   closeDeleteModalBtn.addEventListener("click", function () {
@@ -726,74 +918,9 @@
     }
   });
 
-  function resolveSafeResourceUrl(rawUrl) {
-    if (typeof rawUrl !== "string") {
-      return null;
-    }
-
-    const trimmed = rawUrl.trim();
-    if (!trimmed || trimmed.startsWith("//")) {
-      return null;
-    }
-
-    try {
-      const parsed = new URL(trimmed, window.location.origin);
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-        return null;
-      }
-      return parsed.href;
-    } catch {
-      return null;
-    }
-  }
-
-  function formatUploadDate(rawDate) {
-    if (!rawDate) {
-      return "—";
-    }
-    const parsed = new Date(rawDate);
-    if (Number.isNaN(parsed.getTime())) {
-      return String(rawDate);
-    }
-    return parsed.toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  }
-
-  function showPendingStatus(type, message) {
-    if (!message) {
-      pendingStatus.className = "action-status pending-status";
-      pendingStatus.textContent = "";
-      return;
-    }
-    pendingStatus.textContent = message;
-    pendingStatus.className =
-      "action-status pending-status is-visible " + type;
-  }
-
-  function updatePendingCountBadge(count) {
-    pendingCountBadge.textContent = String(count) + " Pending";
-  }
-
-  async function parseApiResponse(response) {
-    const data = await response.json().catch(function () {
-      return null;
-    });
-
-    if (!response.ok) {
-      const message =
-        data && typeof data.message === "string" && data.message.trim()
-          ? data.message.trim()
-          : "Request failed with status " + response.status + ".";
-      throw new Error(message);
-    }
-
-    return data;
-  }
+  // ==============================
+  // PENDING REQUESTS SECTION
+  // ==============================
 
   function createMetaItem(label, value) {
     const wrapper = document.createElement("div");
@@ -980,7 +1107,7 @@
 
   function renderPendingRequests() {
     updatePendingCountBadge(pendingBooks.length);
-    pendingList.innerHTML = "";
+    pendingList.textContent = "";
 
     if (pendingBooks.length === 0) {
       pendingList.hidden = true;
@@ -1019,7 +1146,7 @@
     }
 
     try {
-      const response = await fetch(PENDING_API.list, {
+      const response = await fetch(BOOKS_API.pending, {
         method: "GET",
         credentials: "same-origin",
         headers: {
@@ -1071,8 +1198,8 @@
 
     const endpoint =
       action === "approve"
-        ? PENDING_API.approve(book.id)
-        : PENDING_API.reject(book.id);
+        ? BOOKS_API.approve(book.id)
+        : BOOKS_API.reject(book.id);
     const titleLabel =
       typeof book.title === "string" && book.title.trim()
         ? '"' + book.title.trim() + '"'
@@ -1104,11 +1231,17 @@
           : "Rejected " + titleLabel + " successfully.";
 
       showPendingStatus("status-success", successText);
-      await fetchPendingRequests({
-        preserveStatus: true,
-        silentLoading: true,
-        successPrefix: successText,
-      });
+      await Promise.all([
+        fetchPendingRequests({
+          preserveStatus: true,
+          silentLoading: true,
+          successPrefix: successText,
+        }),
+        fetchAllResources({
+          preserveStatus: true,
+          silentLoading: true,
+        }),
+      ]);
     } catch (error) {
       showPendingStatus(
         "status-error",
@@ -1132,7 +1265,7 @@
     fetchPendingRequests();
   });
 
-  // Initial render
-  renderResources();
+  // Initial load from live backend APIs
+  fetchAllResources();
   fetchPendingRequests();
 })();

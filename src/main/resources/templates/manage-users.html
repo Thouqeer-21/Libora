@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Management | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/manage-users.css" />
+  </head>
+  <body class="manage-users-page">
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+    <header class="admin-header">
+      <div class="header-bar">
+        <div class="brand-block">
+          <h2>LIBORA<span>.</span></h2>
+          <p>Discover. Read. Learn.</p>
+        </div>
+
+        <nav class="header-actions" aria-label="Admin navigation">
+          <a href="/admin-dashboard" class="nav-btn nav-btn-secondary">
+            Back to Admin Dashboard
+          </a>
+          <a href="/logout" class="nav-btn logout-btn">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="mainContent" class="manage-users-main" tabindex="-1">
+      <div class="page-intro">
+        <p class="tagline">USER MANAGEMENT</p>
+        <h1>Manage Users</h1>
+        <p class="page-subtitle">
+          View registered LIBORA accounts, filter by role, and update user
+          permissions.
+        </p>
+      </div>
+
+      <div class="session-notice" role="note">
+        <strong>Note:</strong> Role changes are saved immediately, but affected
+        users may need to <strong>log out and log back in</strong> for updated
+        permissions to apply to their active session. Administrators cannot
+        change their own role.
+      </div>
+
+      <section class="stats-grid" aria-label="User summary counts">
+        <div class="stat-card">
+          <span class="stat-label">Total Users</span>
+          <strong id="totalUsersCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Students</span>
+          <strong id="studentUsersCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Uploaders</span>
+          <strong id="uploaderUsersCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-card-accent">
+          <span class="stat-label">Admins</span>
+          <strong id="adminUsersCount" class="stat-value">0</strong>
+        </div>
+      </section>
+
+      <section class="users-panel" aria-labelledby="usersDirectoryHeading">
+        <div class="panel-header">
+          <div>
+            <h2 id="usersDirectoryHeading">Registered Accounts</h2>
+            <p id="resultsSummary" class="results-summary" aria-live="polite">
+              Loading users...
+            </p>
+          </div>
+          <button
+            type="button"
+            id="refreshUsersBtn"
+            class="btn btn-secondary btn-sm"
+          >
+            Refresh
+          </button>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-group">
+            <label for="userSearchInput">Search by Name or Email</label>
+            <input
+              type="search"
+              id="userSearchInput"
+              placeholder="Search users by name or email..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div
+            class="role-filter-group"
+            role="group"
+            aria-label="Filter users by role"
+          >
+            <button
+              type="button"
+              class="filter-chip is-active"
+              data-role-filter="ALL"
+              aria-pressed="true"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              data-role-filter="STUDENT"
+              aria-pressed="false"
+            >
+              STUDENT
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              data-role-filter="UPLOADER"
+              aria-pressed="false"
+            >
+              UPLOADER
+            </button>
+            <button
+              type="button"
+              class="filter-chip"
+              data-role-filter="ADMIN"
+              aria-pressed="false"
+            >
+              ADMIN
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="actionStatus"
+          class="action-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <div id="loadingState" class="state-box" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading registered users...</p>
+        </div>
+
+        <div id="errorState" class="state-box error-box" role="alert" hidden>
+          <h3>Unable to Load Users</h3>
+          <p id="errorMessage">
+            Something went wrong while fetching registered accounts.
+          </p>
+          <button type="button" id="retryBtn" class="btn btn-primary btn-sm">
+            Try Again
+          </button>
+        </div>
+
+        <div id="emptyState" class="state-box" hidden>
+          <h3 id="emptyStateTitle">No Users Found</h3>
+          <p id="emptyStateMessage">
+            No registered accounts matched your current search or role filter.
+          </p>
+          <button
+            type="button"
+            id="clearFiltersBtn"
+            class="btn btn-secondary btn-sm"
+            hidden
+          >
+            Clear Filters
+          </button>
+        </div>
+
+        <div id="tableWrapper" class="table-wrapper" hidden>
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Registered</th>
+                <th scope="col">Change Role</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Role Change Confirmation Modal -->
+    <div
+      id="confirmRoleModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirmModalTitle"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <p class="tagline">CONFIRM ACTION</p>
+            <h2 id="confirmModalTitle">Update User Role</h2>
+          </div>
+          <button
+            type="button"
+            id="closeConfirmModalBtn"
+            class="modal-close-btn"
+            aria-label="Close confirmation dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p id="confirmSummaryText" class="confirm-summary"></p>
+
+          <dl class="confirm-details">
+            <div>
+              <dt>User</dt>
+              <dd id="confirmUserName"></dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd id="confirmUserEmail"></dd>
+            </div>
+            <div>
+              <dt>Current Role</dt>
+              <dd id="confirmCurrentRole"></dd>
+            </div>
+            <div>
+              <dt>New Role</dt>
+              <dd id="confirmNewRole"></dd>
+            </div>
+          </dl>
+
+          <p class="confirm-reminder">
+            The user may need to log out and log back in before their active
+            session reflects this new role.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            id="cancelConfirmBtn"
+            class="btn btn-secondary"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="confirmUpdateRoleBtn"
+            class="btn btn-primary"
+          >
+            Confirm Role Change
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/manage-users.js"></script>
+  </body>
+</html>

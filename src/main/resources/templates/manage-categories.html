@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Category Management | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <link rel="stylesheet" href="/css/manage-categories.css" />
+  </head>
+  <body class="manage-categories-page">
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+    <header class="admin-header">
+      <div class="header-bar">
+        <div class="brand-block">
+          <h2>LIBORA<span>.</span></h2>
+          <p>Discover. Read. Learn.</p>
+        </div>
+
+        <nav class="header-actions" aria-label="Admin navigation">
+          <a href="/admin-dashboard" class="nav-btn nav-btn-secondary">
+            Back to Admin Dashboard
+          </a>
+          <a href="/manage-resources" class="nav-btn nav-btn-secondary">
+            Manage Resources
+          </a>
+          <a href="/logout" class="nav-btn logout-btn">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="mainContent" class="manage-categories-main" tabindex="-1">
+      <div class="page-intro">
+        <p class="tagline">CATEGORY MANAGEMENT</p>
+        <h1>Engineering Categories</h1>
+        <p class="page-subtitle">
+          Review live resource counts across LIBORA's engineering branches and
+          jump directly to public branch pages or resource management.
+        </p>
+      </div>
+
+      <div class="overview-notice" role="note">
+        <strong>Overview Mode:</strong> Categories are derived from LIBORA's
+        four core engineering branches and live resource records via
+        <code>/api/books/all</code>. Creating, renaming, or deleting categories
+        is not enabled in this minimal view.
+      </div>
+
+      <section class="stats-grid" aria-label="Overall catalog summary counts">
+        <div class="stat-card">
+          <span class="stat-label">Total Resources</span>
+          <strong id="totalBooksCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-card-approved">
+          <span class="stat-label">Approved</span>
+          <strong id="approvedBooksCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-card-pending">
+          <span class="stat-label">Pending</span>
+          <strong id="pendingBooksCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-card-rejected">
+          <span class="stat-label">Rejected</span>
+          <strong id="rejectedBooksCount" class="stat-value">0</strong>
+        </div>
+      </section>
+
+      <section
+        class="categories-panel"
+        aria-labelledby="categoriesOverviewHeading"
+      >
+        <div class="panel-header">
+          <div>
+            <h2 id="categoriesOverviewHeading">Branch Overview</h2>
+            <p id="resultsSummary" class="results-summary" aria-live="polite">
+              Loading category counts...
+            </p>
+          </div>
+          <div class="panel-actions">
+            <a href="/manage-resources" class="btn btn-primary btn-sm">
+              Manage Resources
+            </a>
+            <button
+              type="button"
+              id="refreshCategoriesBtn"
+              class="btn btn-secondary btn-sm"
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="loadingState" class="state-box" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading category resource counts...</p>
+        </div>
+
+        <div id="errorState" class="state-box error-box" role="alert" hidden>
+          <h3>Unable to Load Category Counts</h3>
+          <p id="errorMessage">
+            Something went wrong while fetching resource data from the server.
+          </p>
+          <button type="button" id="retryBtn" class="btn btn-primary btn-sm">
+            Try Again
+          </button>
+        </div>
+
+        <div id="emptyNotice" class="empty-catalog-notice" hidden>
+          <strong>No resources in the catalog yet.</strong> All branch counts
+          below are currently zero. Add or approve resources from
+          <a href="/manage-resources" class="inline-link">Manage Resources</a>.
+        </div>
+
+        <div id="branchGrid" class="branch-grid" hidden></div>
+
+        <div id="extraCategoriesSection" class="extra-categories" hidden>
+          <div class="extra-header">
+            <h3>Additional Categories Found in Database</h3>
+            <p>
+              These category labels exist on current book records outside the
+              four core engineering branches.
+            </p>
+          </div>
+          <div class="table-wrapper">
+            <table class="extra-table">
+              <thead>
+                <tr>
+                  <th scope="col">Category Label</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Approved</th>
+                  <th scope="col">Pending</th>
+                  <th scope="col">Rejected</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="extraCategoriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/manage-categories.js"></script>
+  </body>
+</html>

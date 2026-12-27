@@ -17,9 +17,13 @@
           <p>Discover. Read. Learn.</p>
         </div>
 
-        <nav class="header-actions" aria-label="Admin navigation">
-          <a href="/admin-dashboard" class="nav-btn nav-btn-secondary">
-            Back to Admin Dashboard
+        <nav class="header-actions" aria-label="Resource navigation">
+          <a
+            th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : (${session.userRole == 'UPLOADER'} ? @{/uploader-dashboard} : @{/student-dashboard})"
+            th:text="${session.userRole == 'ADMIN'} ? 'Back to Admin Dashboard' : (${session.userRole == 'UPLOADER'} ? 'Back to Uploader Dashboard' : (${session.userRole == 'STUDENT'} ? 'Back to Student Dashboard' : 'Back to Dashboard'))"
+            class="nav-btn nav-btn-secondary"
+          >
+            Back to Dashboard
           </a>
           <a href="/logout" class="nav-btn logout-btn">Logout</a>
         </nav>
