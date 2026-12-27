@@ -21,9 +21,23 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Book title is required")
+    @Size(
+        min = 2,
+        max = 150,
+        message = "Title must be between 2 and 150 characters"
+    )
     private String title;
+
+    @NotBlank(message = "Author name is required")
+    @Size(
+        min = 2,
+        max = 100,
+        message = "Author name must be between 2 and 100 characters"
+    )
     private String author;
 
+    @Size(max = 1000, message = "Description cannot exceed 1000 characters")
     @Column(length = 1000)
     private String description;
 
@@ -39,8 +53,11 @@ public class Book {
     @Column(length = 1000)
     private String resourceUrl;
 
+    // Approval and uploader information
     private String status = "PENDING";
+
     private Long uploadedByUserId;
+
     private String uploadedByName;
 
     @Size(max = 500, message = "Review note cannot exceed 500 characters")
