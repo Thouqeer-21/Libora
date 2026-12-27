@@ -42,7 +42,7 @@ public class BookService {
         this.borrowRecordRepository = borrowRecordRepository;
     }
 
-    // Add a new book
+    // Add a new book.
     public Book addBook(Book book, User uploader) {
         validateBook(book);
 
@@ -50,7 +50,9 @@ public class BookService {
         entity.setTitle(book.getTitle().trim());
         entity.setAuthor(book.getAuthor().trim());
         entity.setDescription(
-                book.getDescription() != null ? book.getDescription().trim() : ""
+                book.getDescription() != null
+                        ? book.getDescription().trim()
+                        : ""
         );
         entity.setCategory(book.getCategory().trim());
         entity.setResourceUrl(normalizeUrl(book.getResourceUrl()));
@@ -69,123 +71,12 @@ public class BookService {
         return bookRepository.save(entity);
     }
 
-    // Get approved books
+    // Get only approved books for public users.
     public List<Book> getAllBooks() {
         return bookRepository.findApprovedBooks();
     }
 
-    // Get all books for admin
-    public List<Book> getAllBooksForAdmin() {
-        return bookRepository.findAllByOrderByIdDesc();
-    }
-
-    // Get pending books for admin
-    public List<Book> getPendingBooks() {
-        return bookRepository.findByStatusOrderByIdDesc(STATUS_PENDING);
-    }
-
-    // Get books uploaded by a user
-    public List<Book> getBooksByUploader(Long userId) {
-        return bookRepository.findByUploadedByUserIdOrderByIdDesc(userId);
-    }
-
-    // Get a book only if the viewer is allowed to see it
-    public Optional<Book> getBookById(Long id, User viewer) {
-        return bookRepository.findById(id)
-                .filter(book -> isVisibleTo(book, viewer));
-    }
-
-    // Delete a book and its borrowing records
-    @Transactional
-    public boolean deleteBook(Long id, User actor) {
-        Optional<Book> existingOpt = bookRepository.findById(id);
-
-        if (existingOpt.isEmpty()) {
-            return false;
-        }
-
-        Book existing = existingOpt.get();
-
-        if (!canManage(existing, actor)) {
-            throw new AccessDeniedException(
-                    "You can only delete resources you uploaded."
-            );
-        }
-
-        borrowRecordRepository.deleteByBookId(id);
-        bookRepository.deleteById(id);
-
-        return true;
-    }
-
-    // Get library statistics
-    public Map<String, Object> getLibraryStats() {
-        List<Book> approved = bookRepository.findApprovedBooks();
-
-        Map<String, Long> categoryCounts = new LinkedHashMap<>();
-
-        categoryCounts.put("Computer Science", 0L);
-        categoryCounts.put("Electrical Engineering", 0L);
-        categoryCounts.put("Mechanical Engineering", 0L);
-        categoryCounts.put("Civil Engineering", 0L);
-
-        for (Book book : approved) {
-            String category = book.getCategory() == null
-                    || book.getCategory().isBlank()
-                    ? "Other"
-                    : book.getCategory().trim();
-
-            categoryCounts.merge(category, 1L, Long::sum);
-        }
-
-        return Map.of(
-                "totalApproved", approved.size(),
-                "categoryCounts", categoryCounts
-        );
-    }
-
-    // Search approved books by keyword and optional category
-    public List<Book> searchBooks(String keyword, String category) {
-        keyword = normalizeSearch(keyword);
-        category = normalizeSearch(category);
-
-        return bookRepository.searchBooks(keyword, category);
-    }
-
-    // Search approved books by title
-    public List<Book> searchByTitle(String title) {
-        title = normalizeSearch(title);
-
-        if (title == null) {
-            return List.of();
-        }
-
-        return bookRepository.searchApprovedByTitle(title);
-    }
-
-    // Search approved books by author
-    public List<Book> searchByAuthor(String author) {
-        author = normalizeSearch(author);
-
-        if (author == null) {
-            return List.of();
-        }
-
-        return bookRepository.searchApprovedByAuthor(author);
-    }
-
-    // Filter approved books by category
-    public List<Book> filterByCategory(String category) {
-        category = normalizeSearch(category);
-
-        if (category == null) {
-            return List.of();
-        }
-
-        return bookRepository.filterApprovedByCategory(category);
-    }
-
-    // Get approved books with pagination and sorting
+    // Get approved books with pagination and sorting.
     public Page<Book> getBooksWithPagination(
             int page,
             int size,
@@ -227,11 +118,126 @@ public class BookService {
                 Sort.by(sortDirection, sortBy)
         );
 
-        return bookRepository.findApprovedBooks(pageable);
+        return bookRepository.findApprovedBooksPaginated(pageable);
     }
 
-    // Update a book
-    public Optional<Book> updateBook(Long id, Book updatedBook, User actor) {
+    // Get all books for admin.
+    public List<Book> getAllBooksForAdmin() {
+        return bookRepository.findAllByOrderByIdDesc();
+    }
+
+    // Get pending books for admin.
+    public List<Book> getPendingBooks() {
+        return bookRepository.findByStatusOrderByIdDesc(STATUS_PENDING);
+    }
+
+    // Get books uploaded by a user.
+    public List<Book> getBooksByUploader(Long userId) {
+        return bookRepository.findByUploadedByUserIdOrderByIdDesc(userId);
+    }
+
+    // Get a book only if the viewer is allowed to see it.
+    public Optional<Book> getBookById(Long id, User viewer) {
+        return bookRepository.findById(id)
+                .filter(book -> isVisibleTo(book, viewer));
+    }
+
+    // Delete a book and its borrowing records.
+    @Transactional
+    public boolean deleteBook(Long id, User actor) {
+        Optional<Book> existingOpt = bookRepository.findById(id);
+
+        if (existingOpt.isEmpty()) {
+            return false;
+        }
+
+        Book existing = existingOpt.get();
+
+        if (!canManage(existing, actor)) {
+            throw new AccessDeniedException(
+                    "You can only delete resources you uploaded."
+            );
+        }
+
+        borrowRecordRepository.deleteByBookId(id);
+        bookRepository.deleteById(id);
+
+        return true;
+    }
+
+    // Get library statistics.
+    public Map<String, Object> getLibraryStats() {
+        List<Book> approved = bookRepository.findApprovedBooks();
+
+        Map<String, Long> categoryCounts = new LinkedHashMap<>();
+
+        categoryCounts.put("Computer Science", 0L);
+        categoryCounts.put("Electrical Engineering", 0L);
+        categoryCounts.put("Mechanical Engineering", 0L);
+        categoryCounts.put("Civil Engineering", 0L);
+
+        for (Book book : approved) {
+            String category = book.getCategory() == null
+                    || book.getCategory().isBlank()
+                    ? "Other"
+                    : book.getCategory().trim();
+
+            categoryCounts.merge(category, 1L, Long::sum);
+        }
+
+        return Map.of(
+                "totalApproved", approved.size(),
+                "categoryCounts", categoryCounts
+        );
+    }
+
+    // Search approved books by keyword and optional category.
+    public List<Book> searchBooks(String keyword, String category) {
+        keyword = normalizeSearch(keyword);
+        category = normalizeSearch(category);
+
+        return bookRepository.searchBooks(keyword, category);
+    }
+
+    // Search approved books by title.
+    public List<Book> searchBooksByTitle(String title) {
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Search title is required."
+            );
+        }
+
+        return bookRepository.searchApprovedByTitle(title.trim());
+    }
+
+    // Search approved books by author.
+    public List<Book> searchBooksByAuthor(String author) {
+        if (author == null || author.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Author name is required."
+            );
+        }
+
+        return bookRepository.searchApprovedByAuthor(author.trim());
+    }
+
+    // Filter approved books by category.
+    public List<Book> filterBooksByCategory(String category) {
+        if (category == null || category.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Category is required."
+            );
+        }
+
+        return bookRepository.filterApprovedByCategory(category.trim());
+    }
+
+    // Update a book.
+    public Optional<Book> updateBook(
+            Long id,
+            Book updatedBook,
+            User actor) {
+
         validateBook(updatedBook);
 
         return bookRepository.findById(id).map(existingBook -> {
@@ -266,7 +272,7 @@ public class BookService {
         });
     }
 
-    // Approve a book only when its resource URL is valid
+    // Approve a book only when its resource URL is valid.
     public Optional<Book> approveBook(Long id) {
         return bookRepository.findById(id).map(book -> {
 
@@ -279,24 +285,29 @@ public class BookService {
         });
     }
 
-    // Reject a book
+    // Reject a book.
     public Optional<Book> rejectBook(Long id, String reason) {
         return bookRepository.findById(id).map(book -> {
-            book.setStatus(STATUS_REJECTED);
 
-            book.setReviewNote(
-                    reason != null && !reason.isBlank()
-                            ? reason.trim()
-                            : "Rejected by admin."
-            );
+            String reviewNote = reason != null && !reason.isBlank()
+                    ? reason.trim()
+                    : "Rejected by admin.";
+
+            if (reviewNote.length() > 500) {
+                throw new IllegalArgumentException(
+                        "Review note cannot exceed 500 characters."
+                );
+            }
+
+            book.setStatus(STATUS_REJECTED);
+            book.setReviewNote(reviewNote);
 
             return bookRepository.save(book);
         });
     }
 
-    // Check whether a book is visible to a user
+    // Check whether a book is visible to a user.
     private boolean isVisibleTo(Book book, User viewer) {
-
         if (STATUS_APPROVED.equalsIgnoreCase(book.getStatus())) {
             return true;
         }
@@ -313,9 +324,8 @@ public class BookService {
                 && book.getUploadedByUserId().equals(viewer.getId());
     }
 
-    // Check whether a user can manage a book
+    // Check whether a user can manage a book.
     private boolean canManage(Book book, User actor) {
-
         if (actor == null) {
             return false;
         }
@@ -328,15 +338,18 @@ public class BookService {
                 && book.getUploadedByUserId().equals(actor.getId());
     }
 
-    // Validate book information
+    // Validate book information.
     private void validateBook(Book book) {
-
         if (book == null) {
-            throw new IllegalArgumentException("Book information is required.");
+            throw new IllegalArgumentException(
+                    "Book information is required."
+            );
         }
 
         if (book.getTitle() == null || book.getTitle().isBlank()) {
-            throw new IllegalArgumentException("Book title is required.");
+            throw new IllegalArgumentException(
+                    "Book title is required."
+            );
         }
 
         if (book.getTitle().trim().length() < 2
@@ -347,7 +360,9 @@ public class BookService {
         }
 
         if (book.getAuthor() == null || book.getAuthor().isBlank()) {
-            throw new IllegalArgumentException("Author name is required.");
+            throw new IllegalArgumentException(
+                    "Author name is required."
+            );
         }
 
         if (book.getAuthor().trim().length() < 2
@@ -358,7 +373,15 @@ public class BookService {
         }
 
         if (book.getCategory() == null || book.getCategory().isBlank()) {
-            throw new IllegalArgumentException("Category is required.");
+            throw new IllegalArgumentException(
+                    "Category is required."
+            );
+        }
+
+        if (book.getCategory().trim().length() > 100) {
+            throw new IllegalArgumentException(
+                    "Category cannot exceed 100 characters."
+            );
         }
 
         if (book.getDescription() != null
@@ -373,14 +396,14 @@ public class BookService {
         // A URL is optional during submission.
         if (url != null && !isValidResourceUrl(url)) {
             throw new IllegalArgumentException(
-                    "Resource URL must be a valid HTTP/HTTPS URL or a local uploads path."
+                    "Resource URL must be a valid HTTP/HTTPS URL "
+                            + "or a local uploads path."
             );
         }
     }
 
-    // Require a valid resource URL before approval
+    // Require a valid resource URL before approval.
     private void validateApprovalResourceUrl(String resourceUrl) {
-
         String url = normalizeUrl(resourceUrl);
 
         if (url == null || !isValidResourceUrl(url)) {
@@ -391,9 +414,8 @@ public class BookService {
         }
     }
 
-    // Validate external URLs and local uploads paths
+    // Validate external URLs and local uploads paths.
     private boolean isValidResourceUrl(String url) {
-
         try {
             URI uri = URI.create(url);
 
@@ -430,7 +452,7 @@ public class BookService {
         }
     }
 
-    // Convert empty URLs to null
+    // Convert empty URLs to null.
     private String normalizeUrl(String url) {
         if (url == null || url.isBlank()) {
             return null;
@@ -439,7 +461,7 @@ public class BookService {
         return url.trim();
     }
 
-    // Normalize search inputs
+    // Normalize search inputs.
     private String normalizeSearch(String value) {
         if (value == null || value.isBlank()) {
             return null;

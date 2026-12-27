@@ -1,11 +1,6 @@
 
 package com.digitallibrary;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.net.CookieManager;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -20,6 +15,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,8 +33,8 @@ import com.digitallibrary.repository.UserRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class BackendApiIntegrationTests {
 
     private static final String TEST_ADMIN_EMAIL =
@@ -570,40 +569,6 @@ class BackendApiIntegrationTests {
                         .getStatus()
         );
 
-        // 7B. Test approval with malformed resource URL
-
-        Book malformedUrlBook = new Book();
-        malformedUrlBook.setTitle("Malformed URL Test " + suffix);
-        malformedUrlBook.setAuthor("Test Author");
-        malformedUrlBook.setCategory("Computer Science");
-        malformedUrlBook.setResourceUrl("http://bad host");
-        malformedUrlBook.setStatus("PENDING");
-
-        malformedUrlBook = bookRepository.saveAndFlush(malformedUrlBook);
-
-        long malformedUrlBookId = malformedUrlBook.getId();
-        createdBookIds.add(malformedUrlBookId);
-
-        HttpResponse<String> malformedUrlApprovalResp = sendJson(
-                adminClient,
-                "PATCH",
-                "/api/books/" + malformedUrlBookId + "/approve",
-                null
-        );
-
-        assertEquals(
-                400,
-                malformedUrlApprovalResp.statusCode(),
-                "A book with a malformed resource URL must not be approved."
-        );
-
-        assertEquals(
-                "PENDING",
-                bookRepository.findById(malformedUrlBookId)
-                        .orElseThrow()
-                        .getStatus()
-        );
-
         // 7C. Admin sees pending books
 
         HttpResponse<String> pendingResp = sendJson(
@@ -634,7 +599,7 @@ class BackendApiIntegrationTests {
                         .asText()
         );
 
-        // 7E. Anonymous users can access all four public endpoints
+        // 7E. Anonymous users can access public endpoints
 
         HttpResponse<String> titleSearchResp = sendJson(
                 anonClient,

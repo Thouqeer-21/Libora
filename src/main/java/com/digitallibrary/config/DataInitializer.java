@@ -22,13 +22,13 @@ public class DataInitializer {
     private static final Logger log =
             LoggerFactory.getLogger(DataInitializer.class);
 
-    @Value("${app.admin.name}")
+    @Value("${app.admin.name:Libora Admin}")
     private String adminName;
 
-    @Value("${app.admin.email}")
+    @Value("${app.admin.email:admin@libora.edu}")
     private String adminEmail;
 
-    @Value("${app.admin.password}")
+    @Value("${app.admin.password:}")
     private String adminPassword;
 
     @Bean
@@ -39,39 +39,45 @@ public class DataInitializer {
 
         return args -> {
 
-            // Convert existing NULL book statuses to PENDING.
+            // Migrate existing NULL book statuses to PENDING.
             int updatedBooks = bookRepository.updateNullStatusesToPending();
 
             if (updatedBooks > 0) {
-                log.info("Migrated {} books with NULL status to PENDING.",
-                        updatedBooks);
+                log.info(
+                        "Migrated {} books with NULL status to PENDING.",
+                        updatedBooks
+                );
             }
 
-            // Validate admin configuration.
+            // Validate and normalize admin configuration.
             String normalizedEmail = adminEmail == null
                     ? ""
                     : adminEmail.trim().toLowerCase(Locale.ROOT);
 
             if (!StringUtils.hasText(adminPassword)) {
                 throw new IllegalStateException(
-                        "Admin password is missing. Configure LIBORA_ADMIN_PASSWORD."
+                        "Admin password is missing. "
+                                + "Configure LIBORA_ADMIN_PASSWORD."
                 );
             }
 
             if (!StringUtils.hasText(normalizedEmail)) {
                 throw new IllegalStateException(
-                        "Admin email is missing. Configure LIBORA_ADMIN_EMAIL."
+                        "Admin email is missing. "
+                                + "Configure LIBORA_ADMIN_EMAIL."
                 );
             }
 
             if (!StringUtils.hasText(adminName)) {
                 throw new IllegalStateException(
-                        "Admin name is missing. Configure LIBORA_ADMIN_NAME."
+                        "Admin name is missing. "
+                                + "Configure LIBORA_ADMIN_NAME."
                 );
             }
 
-            // Create the default admin only if it does not already exist.
+            // Create the admin only if the account does not exist.
             if (!userRepository.existsByEmail(normalizedEmail)) {
+
                 User admin = new User();
                 admin.setName(adminName.trim());
                 admin.setEmail(normalizedEmail);
@@ -80,7 +86,10 @@ public class DataInitializer {
 
                 userRepository.save(admin);
 
-                log.info("Seeded default ADMIN user: {}", normalizedEmail);
+                log.info(
+                        "Seeded default ADMIN user: {}",
+                        normalizedEmail
+                );
             }
         };
     }

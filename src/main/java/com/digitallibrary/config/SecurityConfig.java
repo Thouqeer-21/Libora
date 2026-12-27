@@ -1,5 +1,5 @@
 
-package com.digitallibrary;
+package com.digitallibrary.config;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -73,7 +73,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityContextRepository securityContextRepository) throws Exception {
+            SecurityContextRepository securityContextRepository)
+            throws Exception {
 
         http
             .cors(Customizer.withDefaults())
@@ -120,7 +121,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // Public frontend pages and static resources
+                // Public frontend pages and static resources.
                 .requestMatchers(
                         "/",
                         "/library",
@@ -137,7 +138,7 @@ public class SecurityConfig {
                         "/uploads/**"
                 ).permitAll()
 
-                // Public authentication endpoints
+                // Public authentication endpoints.
                 .requestMatchers(
                         "/api/users/register",
                         "/api/users/login",
@@ -145,75 +146,70 @@ public class SecurityConfig {
                         "/api/users/me"
                 ).permitAll()
 
-                // Public book search, filtering and pagination endpoints
-                .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/books/search/title",
-                        "/api/books/search/author",
-                        "/api/books/filter/category",
-                        "/api/books/page"
-                ).permitAll()
-
-                // Admin-only book endpoints
+                // Admin-only book endpoints.
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/books/pending",
                         "/api/books/all"
                 ).hasRole("ADMIN")
 
-                // Authenticated user's own books
+                // Authenticated user's own books.
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/books/my"
                 ).authenticated()
 
-                // Other public book GET endpoints
+                // Public book search, filtering, pagination and retrieval.
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/books",
                         "/api/books/search",
+                        "/api/books/search/title",
+                        "/api/books/search/author",
+                        "/api/books/filter/category",
+                        "/api/books/page",
                         "/api/books/stats",
                         "/api/books/*"
                 ).permitAll()
 
-                // Book creation and upload
+                // Book creation and PDF upload.
                 .requestMatchers(
                         HttpMethod.POST,
                         "/api/books",
                         "/api/books/upload"
                 ).hasAnyRole("STUDENT", "UPLOADER", "ADMIN")
 
-                // Book update
+                // Book updates.
                 .requestMatchers(
                         HttpMethod.PUT,
                         "/api/books/*"
                 ).hasAnyRole("STUDENT", "UPLOADER", "ADMIN")
 
-                // Book deletion
+                // Book deletion.
                 .requestMatchers(
                         HttpMethod.DELETE,
                         "/api/books/*"
                 ).hasAnyRole("STUDENT", "UPLOADER", "ADMIN")
 
-                // Admin approval and rejection
+                // Admin approval and rejection.
                 .requestMatchers(
                         HttpMethod.PATCH,
                         "/api/books/*/approve",
                         "/api/books/*/reject"
                 ).hasRole("ADMIN")
 
-                // Admin borrow records
+                // Admin borrowing records.
                 .requestMatchers(
                         HttpMethod.GET,
                         "/api/borrows/all"
                 ).hasRole("ADMIN")
 
-                // Borrow operations
+                // Borrow operations.
                 .requestMatchers(
                         "/api/borrows/**"
                 ).hasAnyRole("STUDENT", "UPLOADER", "ADMIN")
 
-                // Admin management
+                // Admin management.
                 .requestMatchers(
                         "/api/admin/**"
                 ).hasRole("ADMIN")

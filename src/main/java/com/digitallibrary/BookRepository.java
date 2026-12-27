@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
 
-    // Convert existing NULL statuses to PENDING without changing other statuses.
+    // Convert existing NULL statuses to PENDING.
     @Modifying
     @Transactional
     @Query("""
@@ -23,7 +23,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         """)
     int updateNullStatusesToPending();
 
-    // Get only approved books for public users
+    // Get only approved books for public users.
     @Query("""
         SELECT b FROM Book b
         WHERE b.status = 'APPROVED'
@@ -31,25 +31,27 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         """)
     List<Book> findApprovedBooks();
 
-    // Search approved books by keyword and category
+    // Search approved books by keyword and optional category.
     @Query("""
         SELECT b FROM Book b
         WHERE b.status = 'APPROVED'
-        AND
-        (:keyword IS NULL OR
-            LOWER(b.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
-            OR LOWER(b.author) LIKE LOWER(CONCAT('%', :keyword, '%')))
-        AND
-        (:category IS NULL OR
-            LOWER(b.category) = LOWER(:category))
+        AND (
+            :keyword IS NULL
+            OR LOWER(b.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            OR LOWER(b.author) LIKE LOWER(CONCAT('%', :keyword, '%'))
+        )
+        AND (
+            :category IS NULL
+            OR LOWER(b.category) = LOWER(:category)
+        )
         ORDER BY b.id DESC
         """)
     List<Book> searchBooks(
-        @Param("keyword") String keyword,
-        @Param("category") String category
+            @Param("keyword") String keyword,
+            @Param("category") String category
     );
 
-    // Search approved books by title
+    // Search approved books by title.
     @Query("""
         SELECT b FROM Book b
         WHERE b.status = 'APPROVED'
@@ -58,7 +60,7 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         """)
     List<Book> searchApprovedByTitle(@Param("title") String title);
 
-    // Search approved books by author
+    // Search approved books by author.
     @Query("""
         SELECT b FROM Book b
         WHERE b.status = 'APPROVED'
@@ -67,28 +69,28 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         """)
     List<Book> searchApprovedByAuthor(@Param("author") String author);
 
-    // Filter approved books by category
+    // Filter approved books by category.
     @Query("""
         SELECT b FROM Book b
         WHERE b.status = 'APPROVED'
         AND LOWER(b.category) = LOWER(:category)
         ORDER BY b.id DESC
         """)
-    List<Book> filterApprovedByCategory(@Param("category") String category);
+    List<Book> filterApprovedByCategory(
+            @Param("category") String category
+    );
 
-    // Get approved books with pagination and sorting
+    // Get approved books with pagination.
     @Query("""
         SELECT b FROM Book b
         WHERE b.status = 'APPROVED'
         """)
-    Page<Book> findApprovedBooks(Pageable pageable);
+    Page<Book> findApprovedBooksPaginated(Pageable pageable);
 
-    // Get books by approval status (admin functionality)
+    // Admin queries.
     List<Book> findByStatusOrderByIdDesc(String status);
 
-    // Get books uploaded by a particular user
     List<Book> findByUploadedByUserIdOrderByIdDesc(Long uploadedByUserId);
 
-    // Get all books for admin
     List<Book> findAllByOrderByIdDesc();
 }
