@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,10 +37,12 @@ public class AdminController {
     @PatchMapping("/users/{id}/role")
     public ResponseEntity<?> updateRole(
             @PathVariable Long id,
-            @RequestBody Map<String, String> body) {
+            @RequestBody Map<String, String> body,
+            Authentication authentication) {
         try {
-            String role = body.get("role");
-            return userService.updateUserRole(id, role)
+            String role = body != null ? body.get("role") : null;
+            String actingEmail = authentication != null ? authentication.getName() : null;
+            return userService.updateUserRole(id, role, actingEmail)
                     .<ResponseEntity<?>>map(user -> ResponseEntity.ok(UserResponse.from(user)))
                     .orElse(ResponseEntity.notFound().build());
         } catch (IllegalArgumentException e) {

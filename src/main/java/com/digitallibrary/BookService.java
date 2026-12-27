@@ -6,7 +6,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +23,11 @@ public class BookService {
     public static final String STATUS_PENDING = "PENDING";
     public static final String STATUS_APPROVED = "APPROVED";
     public static final String STATUS_REJECTED = "REJECTED";
+
+    private static final int MAX_PAGE_SIZE = 50;
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "title", "author", "category", "createdAt"
+    );
 
     private final BookRepository bookRepository;
     private final BorrowRecordRepository borrowRecordRepository;
@@ -53,6 +62,38 @@ public class BookService {
 
     public List<Book> getAllBooks() {
         return bookRepository.findApprovedBooks();
+    }
+
+    public Page<Book> getBooksWithPagination(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative.");
+        }
+        if (size < 1 || size > MAX_PAGE_SIZE) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and " + MAX_PAGE_SIZE + ".");
+        }
+        if (sortBy == null || !ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sort field. Allowed fields: " + ALLOWED_SORT_FIELDS);
+        }
+
+        Sort.Direction sortDirection;
+        try {
+            sortDirection = Sort.Direction.fromString(direction);
+        } catch (IllegalArgumentException | NullPointerException ex) {
+            throw new IllegalArgumentException("Sort direction must be either asc or desc.");
+        }
+
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy)
+        );
+        return bookRepository.findApprovedBooks(pageable);
     }
 
     public List<Book> getAllBooksForAdmin() {
@@ -115,6 +156,37 @@ public class BookService {
             category = null;
         }
         return bookRepository.searchBooks(keyword, category);
+    }
+
+    public List<Book> searchByTitle(String title) {
+        title = normalizeSearch(title);
+        if (title == null) {
+            return List.of();
+        }
+        return bookRepository.searchApprovedByTitle(title);
+    }
+
+    public List<Book> searchByAuthor(String author) {
+        author = normalizeSearch(author);
+        if (author == null) {
+            return List.of();
+        }
+        return bookRepository.searchApprovedByAuthor(author);
+    }
+
+    public List<Book> filterByCategory(String category) {
+        category = normalizeSearch(category);
+        if (category == null) {
+            return List.of();
+        }
+        return bookRepository.searchBooks(null, category);
+    }
+
+    private String normalizeSearch(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 
     public Optional<Book> updateBook(Long id, Book updatedBook, User actor) {

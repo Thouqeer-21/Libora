@@ -77,6 +77,10 @@ public class UserService {
     }
 
     public Optional<User> updateUserRole(Long id, String role) {
+        return updateUserRole(id, role, null);
+    }
+
+    public Optional<User> updateUserRole(Long id, String role, String actingEmail) {
 
         if (role == null
                 || !VALID_ROLES.contains(role.trim().toUpperCase())) {
@@ -85,8 +89,18 @@ public class UserService {
         }
 
         String normalizedRole = role.trim().toUpperCase();
+        String normalizedActor = actingEmail == null
+                ? null
+                : actingEmail.trim().toLowerCase();
 
         return userRepository.findById(id).map(user -> {
+            if (normalizedActor != null
+                    && !normalizedActor.isBlank()
+                    && user.getEmail() != null
+                    && user.getEmail().trim().toLowerCase().equals(normalizedActor)) {
+                throw new IllegalArgumentException(
+                        "You cannot change your own role.");
+            }
             user.setRole(normalizedRole);
             return userRepository.save(user);
         });

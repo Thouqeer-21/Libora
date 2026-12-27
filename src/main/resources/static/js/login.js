@@ -37,6 +37,12 @@ document
           result.role === "STUDENT"
         ) {
           window.location.href = "/student-dashboard";
+        } else if (
+          result &&
+          typeof result === "object" &&
+          result.role === "UPLOADER"
+        ) {
+          window.location.href = "/uploader-dashboard";
         } else {
           message.style.color = "red";
           message.textContent = "User role not recognized.";

@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -79,11 +80,41 @@ public class BookController {
         return bookService.getAllBooks();
     }
 
+    @GetMapping("/page")
+    public ResponseEntity<?> getBooksWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+        try {
+            Page<Book> books = bookService.getBooksWithPagination(
+                    page, size, sortBy, direction);
+            return ResponseEntity.ok(books);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
     @GetMapping("/search")
     public List<Book> searchBooks(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category) {
         return bookService.searchBooks(keyword, category);
+    }
+
+    @GetMapping("/search/title")
+    public List<Book> searchByTitle(@RequestParam String title) {
+        return bookService.searchByTitle(title);
+    }
+
+    @GetMapping("/search/author")
+    public List<Book> searchByAuthor(@RequestParam String author) {
+        return bookService.searchByAuthor(author);
+    }
+
+    @GetMapping("/filter/category")
+    public List<Book> filterByCategory(@RequestParam String category) {
+        return bookService.filterByCategory(category);
     }
 
     @GetMapping("/stats")

@@ -3,6 +3,7 @@ package com.digitallibrary;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -137,6 +138,27 @@ public class HomeController {
         }
 
         return "student-dashboard";
+    }
+
+    @GetMapping("/student-library")
+    @PreAuthorize("hasAnyRole('STUDENT', 'UPLOADER')")
+    public String studentLibrary(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        String role = session != null ? (String) session.getAttribute("userRole") : null;
+
+        if (role == null) {
+            return "redirect:/login";
+        }
+
+        if (role.equals("ADMIN")) {
+            return "redirect:/admin-dashboard";
+        }
+
+        if (!role.equals("STUDENT") && !role.equals("UPLOADER")) {
+            return "redirect:/";
+        }
+
+        return "student-library";
     }
 
     @GetMapping("/admin-dashboard")
