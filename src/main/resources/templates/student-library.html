@@ -24,7 +24,7 @@
           <a href="/" class="nav-btn nav-btn-secondary">Home</a>
           <th:block th:if="${session.userRole != null}">
             <a
-              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : (${session.userRole == 'UPLOADER'} ? @{/uploader-dashboard} : @{/student-dashboard})"
               class="nav-btn nav-btn-secondary"
               >Dashboard</a
             >

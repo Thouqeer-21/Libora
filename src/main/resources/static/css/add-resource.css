@@ -9,12 +9,22 @@
   color: var(--navy);
 }
 
+.add-resource-page *,
+.add-resource-page *::before,
+.add-resource-page *::after {
+  box-sizing: border-box;
+}
+
 /* Header & Navigation (overrides global anchor rule in dashboard.css) */
 .add-resource-page .admin-header {
   background: var(--navy);
   color: var(--white);
-  padding: 20px 6%;
+  min-height: 88px;
+  padding: 18px 6%;
   border-bottom: 3px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .add-resource-page .brand-block h2 {
@@ -29,7 +39,8 @@
 }
 
 .add-resource-page .brand-block p {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
+  font-size: 14px;
   color: var(--gold-light);
 }
 
@@ -50,6 +61,7 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -123,6 +135,7 @@
   margin: 0;
   border-radius: 14px;
   border: 1px solid var(--border);
+  border-top: 4px solid var(--navy);
   box-shadow: 0 8px 24px rgba(16, 29, 53, 0.06);
 }
 
@@ -152,12 +165,13 @@
 /* Form Layout & Controls */
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 22px;
 }
 
 .add-resource-page .form-group {
   margin-bottom: 0;
+  min-width: 0;
 }
 
 .form-group-full {
@@ -167,8 +181,8 @@
 .add-resource-page .form-group label {
   display: block;
   margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--navy);
 }
 
@@ -177,9 +191,10 @@
 .add-resource-page .form-group textarea {
   display: block;
   width: 100%;
+  min-height: 44px;
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
+  padding: 11px 14px;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
   font-family: inherit;
   font-size: 14px;
@@ -187,12 +202,54 @@
   background: var(--white);
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.add-resource-page .form-group input:hover:not(:disabled),
+.add-resource-page .form-group select:hover:not(:disabled),
+.add-resource-page .form-group textarea:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.add-resource-page .form-group input[type="file"] {
+  padding: 10px 12px;
+  border: 1px dashed #94a3b8;
+  background: var(--background);
+  cursor: pointer;
+}
+
+.add-resource-page .form-group input[type="file"]:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: #fdf9ef;
+}
+
+.add-resource-page .form-group input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--navy);
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.add-resource-page .form-group input[type="file"]::file-selector-button:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
 }
 
 .add-resource-page .form-group textarea {
   resize: vertical;
-  min-height: 105px;
+  min-height: 108px;
   line-height: 1.5;
 }
 
@@ -207,7 +264,14 @@
 .add-resource-page .form-group textarea:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(201, 164, 92, 0.18);
+  box-shadow: 0 0 0 3px rgba(201, 164, 92, 0.2);
+}
+
+.add-resource-page .form-group input:focus-visible,
+.add-resource-page .form-group select:focus-visible,
+.add-resource-page .form-group textarea:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .add-resource-page .form-group .input-invalid {
@@ -240,10 +304,17 @@
   font-size: 14px;
   line-height: 1.5;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .status-area.is-visible {
   display: block;
+}
+
+.status-area.status-success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
 }
 
 .status-area.status-error {
@@ -277,10 +348,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 24px;
+  min-height: 44px;
+  padding: 11px 24px;
   border-radius: 7px;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
@@ -290,12 +362,17 @@
     border-color 0.2s ease;
 }
 
+.btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background: var(--navy);
   color: var(--white);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--gold);
   color: var(--navy);
 }
@@ -303,10 +380,10 @@
 .btn-secondary {
   background: var(--white);
   color: var(--navy);
-  border-color: var(--border);
+  border-color: #cbd5e1;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   background: var(--background);
   border-color: var(--navy);
 }
@@ -314,6 +391,17 @@
 .add-resource-page .btn:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-resource-page a.nav-btn,
+  .add-resource-page .form-group input,
+  .add-resource-page .form-group select,
+  .add-resource-page .form-group textarea,
+  .add-resource-page .form-group input[type="file"]::file-selector-button,
+  .add-resource-page .btn {
+    transition: none;
+  }
 }
 
 /* Responsive Design */

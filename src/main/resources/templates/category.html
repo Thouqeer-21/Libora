@@ -25,7 +25,7 @@
           </th:block>
           <th:block th:if="${session.userRole != null}">
             <a
-              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+              th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : (${session.userRole == 'UPLOADER'} ? @{/uploader-dashboard} : @{/student-dashboard})"
               class="login"
               >Dashboard</a
             >
@@ -52,7 +52,7 @@
           <a href="/" class="secondary-btn">Back to Home</a>
           <a
             th:if="${session.userRole != null}"
-            th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : @{/student-dashboard}"
+            th:href="${session.userRole == 'ADMIN'} ? @{/admin-dashboard} : (${session.userRole == 'UPLOADER'} ? @{/uploader-dashboard} : @{/student-dashboard})"
             class="primary-btn"
             >Back to Dashboard</a
           >

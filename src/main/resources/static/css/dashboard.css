@@ -133,6 +133,373 @@ body.student-dashboard-page {
   color: var(--navy, #101d35);
 }
 
+.student-dashboard-page *,
+.student-dashboard-page *::before,
+.student-dashboard-page *::after,
+.admin-dashboard-page *,
+.admin-dashboard-page *::before,
+.admin-dashboard-page *::after {
+  box-sizing: border-box;
+}
+
+/* ==================================================
+   ADMIN DASHBOARD (Scoped to .admin-dashboard-page)
+   Matches Student & Uploader Dashboard design system
+   ================================================== */
+
+body.admin-dashboard-page {
+  background: var(--background, #f7f8fb);
+  color: var(--navy, #101d35);
+}
+
+.admin-dashboard-page .admin-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 2000;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--gold, #c9a45c);
+  color: var(--navy, #101d35);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(10, 20, 38, 0.24);
+}
+
+.admin-dashboard-page .admin-skip-link:focus,
+.admin-dashboard-page .admin-skip-link:focus-visible {
+  left: 16px;
+  outline: 3px solid var(--navy, #101d35);
+  outline-offset: 2px;
+}
+
+.admin-dashboard-page .admin-header {
+  background: var(--navy, #101d35);
+  color: var(--white, #ffffff);
+  min-height: 88px;
+  padding: 18px 6%;
+  border-bottom: 3px solid var(--gold, #c9a45c);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.admin-dashboard-page a.admin-brand-link {
+  display: inline-block;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.admin-dashboard-page a.admin-brand-link:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.admin-dashboard-page .admin-brand-title {
+  display: block;
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  color: var(--white, #ffffff);
+}
+
+.admin-dashboard-page .admin-brand-title span {
+  color: var(--gold, #c9a45c);
+}
+
+.admin-dashboard-page .admin-brand-tagline {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--gold-light, #e4c98e);
+}
+
+.admin-dashboard-page .admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-dashboard-page a.admin-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin-dashboard-page a.admin-nav-secondary {
+  background: transparent;
+  color: var(--gold-light, #e4c98e);
+  border: 1px solid var(--gold, #c9a45c);
+}
+
+.admin-dashboard-page a.admin-nav-secondary:hover {
+  background: var(--gold, #c9a45c);
+  color: var(--navy, #101d35);
+}
+
+.admin-dashboard-page a.logout-btn {
+  background: var(--gold, #c9a45c);
+  color: var(--navy, #101d35);
+  border: 1px solid var(--gold, #c9a45c);
+  font-weight: 700;
+}
+
+.admin-dashboard-page a.logout-btn:hover {
+  background: var(--gold-light, #e4c98e);
+  border-color: var(--gold-light, #e4c98e);
+  color: var(--navy, #101d35);
+}
+
+.admin-dashboard-page .admin-main {
+  max-width: 1180px;
+  margin: 40px auto 64px;
+  padding: 0 24px;
+}
+
+.admin-dashboard-page .admin-main:focus {
+  outline: 2px solid transparent;
+}
+
+.admin-dashboard-page .admin-welcome-banner {
+  margin-bottom: 28px;
+}
+
+.admin-dashboard-page .admin-eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #826322;
+}
+
+.admin-dashboard-page .admin-main h1 {
+  margin: 0 0 10px;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--navy, #101d35);
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-page .admin-greeting {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--navy, #101d35);
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-page .admin-username {
+  color: var(--navy, #101d35);
+  border-bottom: 2px solid var(--gold, #c9a45c);
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-page .admin-welcome-subtitle {
+  margin: 0;
+  max-width: 720px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #526077;
+}
+
+.admin-dashboard-page .admin-card-section {
+  background: var(--white, #ffffff);
+  padding: 28px;
+  margin: 0 0 24px;
+  border-radius: 14px;
+  border: 1px solid #e5e8ef;
+  box-shadow: 0 8px 24px rgba(16, 29, 53, 0.06);
+}
+
+.admin-dashboard-page .admin-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.admin-dashboard-page .admin-section-heading-group h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  line-height: 1.3;
+  color: var(--navy, #101d35);
+}
+
+.admin-dashboard-page .admin-section-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #526077;
+}
+
+.admin-dashboard-page .admin-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-dashboard-page a.admin-card-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: var(--background, #f7f8fb);
+  color: var(--navy, #101d35);
+  border: 1px solid #e5e8ef;
+  border-top: 4px solid var(--navy, #101d35);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.admin-dashboard-page a.admin-card-link:hover,
+.admin-dashboard-page a.admin-card-link:focus-visible {
+  transform: translateY(-3px);
+  background: var(--white, #ffffff);
+  color: var(--navy, #101d35);
+  border-color: var(--gold, #c9a45c);
+  border-top-color: var(--gold, #c9a45c);
+  box-shadow: 0 12px 26px rgba(16, 29, 53, 0.09);
+}
+
+.admin-dashboard-page .admin-card-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fdf9ef;
+  color: #826322;
+  border: 1px solid #ead7aa;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.admin-dashboard-page a.admin-card-link h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--navy, #101d35);
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-page a.admin-card-link p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #526077;
+  flex-grow: 1;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-page .admin-card-cta {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy, #101d35);
+  transition: color 0.2s ease;
+}
+
+.admin-dashboard-page a.admin-card-link:hover .admin-card-cta,
+.admin-dashboard-page a.admin-card-link:focus-visible .admin-card-cta {
+  color: #826322;
+}
+
+.admin-dashboard-page a.admin-brand-link:focus-visible,
+.admin-dashboard-page a.admin-nav-link:focus-visible,
+.admin-dashboard-page a.admin-card-link:focus-visible,
+.admin-dashboard-page .admin-main:focus-visible {
+  outline: 3px solid var(--gold, #c9a45c);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1024px) {
+  .admin-dashboard-page .admin-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .admin-dashboard-page .admin-main {
+    margin: 26px auto 44px;
+    padding: 0 16px;
+  }
+
+  .admin-dashboard-page .admin-main h1 {
+    font-size: 26px;
+  }
+
+  .admin-dashboard-page .admin-greeting {
+    font-size: 19px;
+  }
+
+  .admin-dashboard-page .admin-nav {
+    width: 100%;
+  }
+
+  .admin-dashboard-page a.admin-nav-link {
+    flex: 1 1 auto;
+  }
+
+  .admin-dashboard-page .admin-card-section {
+    padding: 20px 16px;
+  }
+
+  .admin-dashboard-page .admin-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .admin-dashboard-page .admin-skip-link:focus-visible,
+  .admin-dashboard-page a.admin-brand-link:focus-visible,
+  .admin-dashboard-page a.admin-nav-link:focus-visible,
+  .admin-dashboard-page a.admin-card-link:focus-visible,
+  .admin-dashboard-page .admin-main:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .admin-dashboard-page a.admin-card-link,
+  .admin-dashboard-page a.admin-nav-link {
+    border: 1px solid ButtonText;
+  }
+
+  .admin-dashboard-page .admin-card-section {
+    border: 1px solid CanvasText;
+  }
+}
+
 .student-dashboard-page .student-skip-link {
   position: absolute;
   left: -9999px;
@@ -160,8 +527,12 @@ body.student-dashboard-page {
 .student-dashboard-page .student-header {
   background: #101d35;
   color: #ffffff;
-  padding: 20px 6%;
+  min-height: 88px;
+  padding: 18px 6%;
   border-bottom: 3px solid #c9a45c;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .student-dashboard-page a.student-brand-link {
@@ -194,7 +565,7 @@ body.student-dashboard-page {
 }
 
 .student-dashboard-page .student-brand-tagline {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 14px;
   color: #e4c98e;
 }
@@ -216,6 +587,7 @@ body.student-dashboard-page {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -386,6 +758,7 @@ body.student-dashboard-page {
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
   margin: 0;
   padding: 22px 20px;
   border-radius: 12px;
@@ -401,8 +774,9 @@ body.student-dashboard-page {
     background 0.2s ease;
 }
 
-.student-dashboard-page a.student-category-card:hover {
-  transform: translateY(-4px);
+.student-dashboard-page a.student-category-card:hover,
+.student-dashboard-page a.student-category-card:focus-visible {
+  transform: translateY(-3px);
   background: #ffffff;
   color: #101d35;
   border-color: #c9a45c;
@@ -540,6 +914,17 @@ body.student-dashboard-page {
 }
 
 /* Windows Forced Colors Support */
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard-page a.admin-nav-link,
+  .admin-dashboard-page a.admin-card-link,
+  .admin-dashboard-page .admin-card-cta,
+  .student-dashboard-page a.student-nav-link,
+  .student-dashboard-page a.student-btn,
+  .student-dashboard-page a.student-category-card {
+    transition: none;
+  }
+}
+
 @media (forced-colors: active) {
   .student-dashboard-page .student-skip-link:focus-visible,
   .student-dashboard-page a.student-brand-link:focus-visible,
