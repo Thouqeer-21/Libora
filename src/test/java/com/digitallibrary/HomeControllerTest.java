@@ -74,6 +74,43 @@ class HomeControllerTest {
     }
 
     @Test
+    void unauthenticatedStudentLibraryRedirectsToLogin() throws Exception {
+        mockMvc.perform(get("/student-library"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void studentCanAccessStudentLibrary() throws Exception {
+        mockMvc.perform(get("/student-library")
+                        .sessionAttr("userRole", "STUDENT"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("student-library"))
+                .andExpect(content().string(containsString("Student Resource Library")))
+                .andExpect(content().string(containsString("href=\"/student-dashboard\"")))
+                .andExpect(content().string(containsString("href=\"/logout\"")));
+    }
+
+    @Test
+    void adminCannotAccessStudentLibrary() throws Exception {
+        mockMvc.perform(get("/student-library")
+                        .sessionAttr("userRole", "ADMIN"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin-dashboard"));
+    }
+
+    @Test
+    void uploaderCanAccessStudentLibrary() throws Exception {
+        mockMvc.perform(get("/student-library")
+                        .sessionAttr("userRole", "UPLOADER"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("student-library"))
+                .andExpect(content().string(containsString("Student Resource Library")))
+                .andExpect(content().string(containsString("href=\"/uploader-dashboard\"")))
+                .andExpect(content().string(containsString("href=\"/logout\"")));
+    }
+
+    @Test
     void homePageShowsLoginAndSignupWhenLoggedOut() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
@@ -102,6 +139,13 @@ class HomeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(content().string(containsString("href=\"/admin-dashboard\"")))
+                .andExpect(content().string(containsString("href=\"/logout\"")));
+
+        mockMvc.perform(get("/")
+                        .sessionAttr("userRole", "UPLOADER"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("index"))
+                .andExpect(content().string(containsString("href=\"/uploader-dashboard\"")))
                 .andExpect(content().string(containsString("href=\"/logout\"")));
     }
 
@@ -163,6 +207,13 @@ class HomeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("category"))
                 .andExpect(content().string(containsString("href=\"/admin-dashboard\"")))
+                .andExpect(content().string(containsString("Back to Dashboard")));
+
+        mockMvc.perform(get("/categories/mechanical")
+                        .sessionAttr("userRole", "UPLOADER"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("category"))
+                .andExpect(content().string(containsString("href=\"/uploader-dashboard\"")))
                 .andExpect(content().string(containsString("Back to Dashboard")));
     }
 }
