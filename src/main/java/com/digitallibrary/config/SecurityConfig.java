@@ -1,7 +1,8 @@
-
-package com.digitallibrary;
-
+package com.digitallibrary.config;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -73,9 +74,13 @@ public class SecurityConfig {
                         response.setStatus(HttpStatus.UNAUTHORIZED.value());
                         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                         response.getWriter().write("{\"message\":\"Authentication required. Please log in.\"}");
-                    } else {
-                        response.sendRedirect("/login?redirect=" + request.getRequestURI());
-                    }
+                   } else {
+    String target = URLEncoder.encode(
+            request.getRequestURI(),
+            StandardCharsets.UTF_8
+    );
+    response.sendRedirect("/login?redirect=" + target);
+}
                 })
                 .accessDeniedHandler((request, response, accessDeniedException) -> {
                     if (request.getRequestURI().startsWith("/api/")) {
@@ -111,7 +116,16 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/books/pending", "/api/books/all").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/books/my").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/books", "/api/books/search", "/api/books/stats", "/api/books/*").permitAll()
+                .requestMatchers(HttpMethod.GET,
+        "/api/books",
+        "/api/books/search",
+        "/api/books/search/title",
+        "/api/books/search/author",
+        "/api/books/filter/category",
+        "/api/books/page",
+        "/api/books/stats",
+        "/api/books/*"
+).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/books", "/api/books/upload")
                     .hasAnyRole("STUDENT", "UPLOADER", "ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/books/*")

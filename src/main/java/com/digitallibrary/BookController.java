@@ -1,5 +1,7 @@
 
+
 package com.digitallibrary;
+
 
 import java.io.IOException;
 import java.util.List;
@@ -8,6 +10,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,6 +26,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.digitallibrary.service.FileStorageService;
 import com.digitallibrary.service.UserService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/books")
@@ -43,7 +48,7 @@ public class BookController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('STUDENT', 'UPLOADER', 'ADMIN')")
-    public ResponseEntity<?> addBook(@RequestBody Book book, Authentication authentication) {
+public ResponseEntity<?> addBook(@Valid @RequestBody Book book, Authentication authentication) {
         try {
             User uploader = requireCurrentUser(authentication);
             Book saved = bookService.addBook(book, uploader);
@@ -109,6 +114,51 @@ public class BookController {
     public List<Book> getAllBooksForAdmin() {
         return bookService.getAllBooksForAdmin();
     }
+    // Get approved books with pagination
+@GetMapping("/page")
+public ResponseEntity<?> getBooksWithPagination(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "5") int size,
+        @RequestParam(defaultValue = "id") String sortBy,
+        @RequestParam(defaultValue = "desc") String direction) {
+    try {
+        return ResponseEntity.ok(
+                bookService.getBooksWithPagination(page, size, sortBy, direction)
+        );
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+    }
+}
+
+// Search approved books by title
+@GetMapping("/search/title")
+public ResponseEntity<?> searchBooksByTitle(@RequestParam String title) {
+    try {
+        return ResponseEntity.ok(bookService.searchBooksByTitle(title));
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+    }
+}
+
+// Search approved books by author
+@GetMapping("/search/author")
+public ResponseEntity<?> searchBooksByAuthor(@RequestParam String author) {
+    try {
+        return ResponseEntity.ok(bookService.searchBooksByAuthor(author));
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+    }
+}
+
+// Filter approved books by category
+@GetMapping("/filter/category")
+public ResponseEntity<?> filterBooksByCategory(@RequestParam String category) {
+    try {
+        return ResponseEntity.ok(bookService.filterBooksByCategory(category));
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+    }
+}
 
     @GetMapping("/{id}")
     public ResponseEntity<Book> getBookById(@PathVariable Long id, Authentication authentication) {
@@ -122,7 +172,7 @@ public class BookController {
     @PreAuthorize("hasAnyRole('STUDENT', 'UPLOADER', 'ADMIN')")
     public ResponseEntity<?> updateBook(
             @PathVariable Long id,
-            @RequestBody Book updatedBook,
+           @Valid @RequestBody Book updatedBook,
             Authentication authentication) {
         try {
             User actor = requireCurrentUser(authentication);
@@ -164,9 +214,22 @@ public class BookController {
     }
 
     private User requireCurrentUser(Authentication authentication) {
-        return userService.findByEmail(authentication.getName())
-                .orElseThrow(() -> new IllegalStateException("Authenticated user not found."));
+
+    if (authentication == null
+            || !authentication.isAuthenticated()
+            || "anonymousUser".equals(authentication.getPrincipal())) {
+
+        throw new AuthenticationCredentialsNotFoundException(
+                "Authentication required. Please log in."
+        );
     }
+
+    return userService.findByEmail(authentication.getName())
+            .orElseThrow(() ->
+                    new AuthenticationCredentialsNotFoundException(
+                            "Authenticated user not found. Please log in again."
+                    ));
+}
 
     private User resolveOptionalUser(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()
