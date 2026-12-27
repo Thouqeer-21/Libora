@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Submissions | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/my-submissions.css" />
+  </head>
+  <body class="my-submissions-page">
+    <a href="#mainContent" class="ms-skip-link">Skip to main content</a>
+
+    <header class="ms-header">
+      <div class="ms-header-bar">
+        <div class="ms-brand-block">
+          <a href="/" class="ms-brand-link">
+            <span class="ms-brand-title">LIBORA<span>.</span></span>
+            <p class="ms-brand-tagline">Discover. Read. Learn.</p>
+          </a>
+        </div>
+
+        <nav class="ms-nav" aria-label="Uploader navigation">
+          <a href="/" class="ms-nav-link ms-nav-secondary">Home</a>
+          <a href="/student-library" class="ms-nav-link ms-nav-secondary">
+            Browse Library
+          </a>
+          <a href="/uploader-dashboard" class="ms-nav-link ms-nav-secondary">
+            Uploader Dashboard
+          </a>
+          <a href="/add-resource" class="ms-nav-link ms-nav-secondary">
+            Add Resource
+          </a>
+          <a href="/logout" class="ms-nav-link ms-logout-btn">Logout</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="mainContent" class="ms-main" tabindex="-1">
+      <div class="ms-page-intro">
+        <p class="ms-eyebrow">UPLOADER WORKSPACE</p>
+        <h1>My Submissions</h1>
+        <p class="ms-page-subtitle">
+          Track the review status of your uploaded resources, search by title or
+          author, review feedback on rejected items, and manage submissions.
+        </p>
+      </div>
+
+      <div class="ms-preview-notice" role="note">
+        <strong>Review Policy:</strong> You can edit or delete your own
+        submissions here. Saving edits resets a submission's review status to
+        <strong>PENDING</strong> and clears previous reviewer feedback until an
+        admin reviews it again.
+      </div>
+
+      <section
+        class="ms-card-section ms-controls-section"
+        aria-labelledby="controlsHeading"
+      >
+        <h2 id="controlsHeading" class="ms-sr-only">
+          Search and Filter Submissions
+        </h2>
+
+        <form
+          id="submissionsFilterForm"
+          class="ms-toolbar"
+          role="search"
+          novalidate
+        >
+          <div class="ms-control-group ms-search-group">
+            <label for="submissionSearchInput" class="ms-control-label">
+              Search by Title or Author
+            </label>
+            <input
+              type="search"
+              id="submissionSearchInput"
+              name="query"
+              class="ms-search-input"
+              placeholder="Search submissions by title or author..."
+              autocomplete="off"
+              aria-describedby="searchPlaceholderHint"
+            />
+            <span id="searchPlaceholderHint" class="ms-control-hint">
+              Matches submission titles and author names (case-insensitive).
+            </span>
+          </div>
+
+          <fieldset class="ms-status-fieldset">
+            <legend class="ms-control-label">Status Filter</legend>
+            <div class="ms-status-filters" role="group" aria-label="Filter submissions by status">
+              <button
+                type="button"
+                class="ms-filter-btn is-active"
+                data-status="all"
+                aria-pressed="true"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                class="ms-filter-btn"
+                data-status="pending"
+                aria-pressed="false"
+              >
+                Pending
+              </button>
+              <button
+                type="button"
+                class="ms-filter-btn"
+                data-status="approved"
+                aria-pressed="false"
+              >
+                Approved
+              </button>
+              <button
+                type="button"
+                class="ms-filter-btn"
+                data-status="rejected"
+                aria-pressed="false"
+              >
+                Rejected
+              </button>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="ms-results-bar">
+          <p
+            id="submissionsCount"
+            class="ms-results-count"
+            data-placeholder="true"
+            aria-live="polite"
+          >
+            Showing &mdash; submissions
+          </p>
+          <p class="ms-results-meta">
+            Counts reflect your loaded submissions and active filters.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="ms-card-section ms-list-section"
+        aria-labelledby="submissionsListHeading"
+      >
+        <div class="ms-section-header">
+          <div class="ms-section-heading-group">
+            <h2 id="submissionsListHeading">Submission List</h2>
+            <p class="ms-section-desc">
+              Your submitted resources, current review status, and any reviewer
+              feedback.
+            </p>
+          </div>
+
+          <a href="/add-resource" class="ms-btn ms-btn-primary">
+            Add New Resource
+          </a>
+        </div>
+
+        <div
+          id="submissionsActionStatus"
+          class="ms-action-status"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
+
+        <!-- Loading State -->
+        <div
+          id="submissionsLoadingState"
+          class="ms-state-box ms-loading-state"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="ms-spinner" aria-hidden="true"></div>
+          <h3>Loading Your Submissions&hellip;</h3>
+          <p>
+            Please wait while your submitted resources and review statuses are
+            retrieved.
+          </p>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          id="submissionsEmptyState"
+          class="ms-state-box ms-empty-state"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <div class="ms-state-icon" aria-hidden="true">&#128218;</div>
+          <h3>No Submissions Found</h3>
+          <p id="submissionsEmptyMessage">
+            You do not have any matching submissions to display right now. Try
+            adjusting your search or status filter, or upload a new resource.
+          </p>
+          <a href="/add-resource" class="ms-btn ms-btn-primary">
+            Add New Resource
+          </a>
+        </div>
+
+        <!-- Error State -->
+        <div
+          id="submissionsErrorState"
+          class="ms-state-box ms-error-state"
+          role="alert"
+          hidden
+        >
+          <div class="ms-state-icon ms-error-icon" aria-hidden="true">!</div>
+          <h3>Unable to Load Submissions</h3>
+          <p id="submissionsErrorMessage">
+            Something went wrong while trying to retrieve your submissions.
+            Please try again.
+          </p>
+          <div class="ms-state-actions">
+            <a
+              id="submissionsLoginLink"
+              href="/login"
+              class="ms-btn ms-btn-primary"
+              hidden
+            >
+              Log In
+            </a>
+            <button
+              type="button"
+              id="retrySubmissionsBtn"
+              class="ms-btn ms-btn-secondary"
+              disabled
+              hidden
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+
+        <!-- Submission List (populated via my-submissions.js; hidden until loaded) -->
+        <ul
+          id="submissionsList"
+          class="ms-submissions-list"
+          aria-label="Submitted resources"
+          hidden
+        >
+          <li class="ms-submission-item" data-placeholder="true">
+            <article
+              class="ms-submission-card"
+              aria-labelledby="submissionTitlePlaceholder"
+            >
+              <div class="ms-card-top">
+                <div class="ms-card-title-group">
+                  <p class="ms-card-label">Title</p>
+                  <h3
+                    id="submissionTitlePlaceholder"
+                    class="ms-submission-title"
+                    data-placeholder="true"
+                  >
+                    &mdash;
+                    <span class="ms-sr-only">Submission title placeholder</span>
+                  </h3>
+                </div>
+
+                <span
+                  class="ms-status-pill ms-pill-neutral"
+                  data-placeholder="true"
+                  aria-label="Submission status placeholder"
+                >
+                  Status Placeholder
+                </span>
+              </div>
+
+              <dl class="ms-meta-grid">
+                <div class="ms-meta-item">
+                  <dt>Author</dt>
+                  <dd data-placeholder="true">&mdash;</dd>
+                </div>
+                <div class="ms-meta-item">
+                  <dt>Category</dt>
+                  <dd data-placeholder="true">&mdash;</dd>
+                </div>
+                <div class="ms-meta-item">
+                  <dt>Status</dt>
+                  <dd data-placeholder="true">&mdash;</dd>
+                </div>
+                <div class="ms-meta-item">
+                  <dt>Submission Date</dt>
+                  <dd data-placeholder="true">&mdash;</dd>
+                </div>
+              </dl>
+
+              <!-- Rejection Feedback Area (future reviewNote integration) -->
+              <section
+                class="ms-review-note"
+                data-field="reviewNote"
+                aria-labelledby="reviewNoteHeadingPlaceholder"
+              >
+                <div class="ms-review-note-header">
+                  <h4 id="reviewNoteHeadingPlaceholder">Rejection Feedback</h4>
+                  <span class="ms-field-tag">reviewNote</span>
+                </div>
+                <p
+                  id="reviewNotePlaceholderText"
+                  class="ms-review-note-text"
+                  data-placeholder="true"
+                >
+                  Reviewer feedback will appear here when a submission is
+                  rejected.
+                </p>
+              </section>
+
+              <div class="ms-card-footer">
+                <p id="cardActionsHint" class="ms-actions-hint">
+                  Edit and Delete actions are not enabled yet.
+                </p>
+                <div class="ms-card-actions">
+                  <button
+                    type="button"
+                    class="ms-btn ms-btn-secondary ms-btn-sm"
+                    data-action="edit"
+                    aria-haspopup="dialog"
+                    aria-controls="editSubmissionModal"
+                    aria-describedby="cardActionsHint"
+                    disabled
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="ms-btn ms-btn-danger-outline ms-btn-sm"
+                    data-action="delete"
+                    aria-haspopup="dialog"
+                    aria-controls="deleteSubmissionModal"
+                    aria-describedby="cardActionsHint"
+                    disabled
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </article>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Accessible Edit Submission Modal -->
+    <div
+      id="editSubmissionModal"
+      class="ms-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editModalTitle"
+      aria-describedby="editModalDescription editSubmissionReviewWarning"
+      hidden
+    >
+      <div class="ms-modal-dialog ms-modal-dialog-lg">
+        <div class="ms-modal-header">
+          <div>
+            <p class="ms-eyebrow">EDIT SUBMISSION</p>
+            <h2 id="editModalTitle">Edit Submission</h2>
+          </div>
+          <button
+            type="button"
+            id="closeEditModalBtn"
+            class="ms-modal-close-btn"
+            aria-label="Close edit submission dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <p id="editModalDescription" class="ms-modal-description">
+          Update the resource details below and save your changes.
+        </p>
+
+        <div id="editSubmissionReviewWarning" class="ms-preview-notice" role="note">
+          <strong>Review Notice:</strong> Editing your submission will reset its
+          review status to <strong>PENDING</strong> and clear any previous
+          reviewer feedback until it is reviewed again.
+        </div>
+
+        <form id="editSubmissionForm" class="ms-modal-form" novalidate>
+          <div class="ms-form-grid">
+            <div class="ms-form-group ms-form-group-full">
+              <label for="editSubmissionTitle">
+                Title
+                <span class="ms-required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="editSubmissionTitle"
+                name="title"
+                placeholder="Enter submission title"
+                aria-describedby="editSubmissionTitleError"
+                required
+              />
+              <span
+                id="editSubmissionTitleError"
+                class="ms-field-error"
+                role="alert"
+              ></span>
+            </div>
+
+            <div class="ms-form-group">
+              <label for="editSubmissionAuthor">
+                Author
+                <span class="ms-required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="editSubmissionAuthor"
+                name="author"
+                placeholder="Enter author name"
+                aria-describedby="editSubmissionAuthorError"
+                required
+              />
+              <span
+                id="editSubmissionAuthorError"
+                class="ms-field-error"
+                role="alert"
+              ></span>
+            </div>
+
+            <div class="ms-form-group">
+              <label for="editSubmissionCategory">
+                Category
+                <span class="ms-required-mark" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="editSubmissionCategory"
+                name="category"
+                aria-describedby="editSubmissionCategoryError"
+                required
+              >
+                <option value="">Select a category</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Electrical Engineering">
+                  Electrical Engineering
+                </option>
+                <option value="Mechanical Engineering">
+                  Mechanical Engineering
+                </option>
+                <option value="Civil Engineering">Civil Engineering</option>
+              </select>
+              <span
+                id="editSubmissionCategoryError"
+                class="ms-field-error"
+                role="alert"
+              ></span>
+            </div>
+
+            <div class="ms-form-group ms-form-group-full">
+              <label for="editSubmissionResourceUrl">
+                Resource URL
+                <span class="ms-required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="editSubmissionResourceUrl"
+                name="resourceUrl"
+                placeholder="Enter a URL (https://...) or /uploads/file.pdf"
+                aria-describedby="editSubmissionResourceUrlError"
+                required
+              />
+              <span
+                id="editSubmissionResourceUrlError"
+                class="ms-field-error"
+                role="alert"
+              ></span>
+            </div>
+
+            <div class="ms-form-group ms-form-group-full">
+              <label for="editSubmissionDescription">
+                Description (Optional)
+              </label>
+              <textarea
+                id="editSubmissionDescription"
+                name="description"
+                rows="3"
+                maxlength="1000"
+                placeholder="Briefly describe this resource (optional)"
+                aria-describedby="editSubmissionDescriptionHint"
+              ></textarea>
+              <span
+                id="editSubmissionDescriptionHint"
+                class="ms-control-hint"
+              >
+                Optional &mdash; up to 1,000 characters.
+              </span>
+            </div>
+          </div>
+
+          <div
+            id="editModalStatus"
+            class="ms-modal-status"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></div>
+
+          <div class="ms-modal-footer">
+            <button
+              type="button"
+              id="cancelEditModalBtn"
+              class="ms-btn ms-btn-secondary"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              id="saveEditModalBtn"
+              class="ms-btn ms-btn-primary"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Accessible Delete Confirmation Modal -->
+    <div
+      id="deleteSubmissionModal"
+      class="ms-modal-backdrop"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+      aria-describedby="deleteModalDescription"
+      hidden
+    >
+      <div class="ms-modal-dialog ms-modal-dialog-sm">
+        <div class="ms-modal-header">
+          <div>
+            <p class="ms-eyebrow">CONFIRM DELETION</p>
+            <h2 id="deleteModalTitle">Delete Submission?</h2>
+          </div>
+          <button
+            type="button"
+            id="closeDeleteModalBtn"
+            class="ms-modal-close-btn"
+            aria-label="Close delete confirmation dialog"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="ms-modal-body">
+          <p id="deleteModalDescription" class="ms-delete-prompt">
+            Are you sure you want to permanently delete
+            <strong id="deleteSubmissionTarget">&mdash;</strong>?
+          </p>
+          <p class="ms-delete-note">
+            This action removes the submission record and cannot be undone.
+          </p>
+          <div
+            id="deleteModalStatus"
+            class="ms-modal-status"
+            role="alert"
+            aria-live="assertive"
+            hidden
+          ></div>
+        </div>
+
+        <div class="ms-modal-footer">
+          <button
+            type="button"
+            id="cancelDeleteModalBtn"
+            class="ms-btn ms-btn-secondary"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="confirmDeleteModalBtn"
+            class="ms-btn ms-btn-danger"
+          >
+            Delete Submission
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/my-submissions.js" defer></script>
+  </body>
+</html>

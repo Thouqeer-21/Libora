@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Uploader Dashboard | LIBORA</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/uploader-dashboard.css" />
+  </head>
+  <body class="uploader-dashboard-page">
+    <a href="#mainContent" class="uploader-skip-link">Skip to main content</a>
+
+    <header class="uploader-header">
+      <div class="uploader-header-bar">
+        <div class="uploader-brand-block">
+          <a href="/" class="uploader-brand-link">
+            <span class="uploader-brand-title">LIBORA<span>.</span></span>
+            <p class="uploader-brand-tagline">Discover. Read. Learn.</p>
+          </a>
+        </div>
+
+        <nav class="uploader-nav" aria-label="Uploader dashboard navigation">
+          <a href="/" class="uploader-nav-link uploader-nav-secondary">Home</a>
+          <a
+            href="/student-library"
+            class="uploader-nav-link uploader-nav-secondary"
+          >
+            Browse Library
+          </a>
+          <a
+            href="/add-resource"
+            class="uploader-nav-link uploader-nav-secondary"
+          >
+            Add Resource
+          </a>
+          <a
+            href="/my-submissions"
+            class="uploader-nav-link uploader-nav-secondary"
+          >
+            My Submissions
+          </a>
+          <a href="/logout" class="uploader-nav-link uploader-logout-btn">
+            Logout
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="mainContent" class="uploader-main" tabindex="-1">
+      <div class="uploader-welcome-banner">
+        <p class="uploader-eyebrow">UPLOADER WORKSPACE</p>
+        <h1>Uploader Dashboard</h1>
+        <p class="uploader-greeting">
+          Welcome,
+          <span
+            class="uploader-username"
+            th:text="${session.userName != null and !#strings.isEmpty(#strings.trim(session.userName)) ? session.userName : 'Uploader'}"
+            >Uploader</span
+          >!
+        </p>
+        <p class="uploader-welcome-subtitle">
+          Submit engineering textbooks, lecture notes, and reference materials,
+          then track review progress from your Uploader Workspace.
+        </p>
+      </div>
+
+      <section
+        class="uploader-card-section"
+        aria-labelledby="summaryOverviewHeading"
+      >
+        <div class="uploader-section-header">
+          <div class="uploader-section-heading-group">
+            <h2 id="summaryOverviewHeading">Submission Overview</h2>
+            <p class="uploader-section-desc">
+              Overview of your submitted resources by review status.
+            </p>
+          </div>
+
+          <div class="uploader-section-actions">
+            <a
+              href="/add-resource"
+              class="uploader-btn uploader-btn-primary"
+            >
+              Add New Resource
+            </a>
+            <a
+              href="/my-submissions"
+              class="uploader-btn uploader-btn-secondary"
+            >
+              My Submissions &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div
+          class="uploader-summary-grid"
+          role="region"
+          aria-label="Submission summary cards"
+        >
+          <article class="uploader-summary-card uploader-summary-total">
+            <div class="uploader-summary-top">
+              <h3 class="uploader-summary-label">Total Uploads</h3>
+              <span class="uploader-status-pill uploader-pill-neutral">
+                ALL
+              </span>
+            </div>
+            <p
+              id="totalUploadsCount"
+              class="uploader-summary-value"
+              data-placeholder="true"
+              aria-label="Total Uploads count pending"
+            >
+              &mdash;
+            </p>
+            <p class="uploader-summary-meta">All submitted resources</p>
+          </article>
+
+          <article class="uploader-summary-card uploader-summary-pending">
+            <div class="uploader-summary-top">
+              <h3 class="uploader-summary-label">Pending</h3>
+              <span class="uploader-status-pill uploader-pill-pending">
+                PENDING
+              </span>
+            </div>
+            <p
+              id="pendingUploadsCount"
+              class="uploader-summary-value"
+              data-placeholder="true"
+              aria-label="Pending count pending"
+            >
+              &mdash;
+            </p>
+            <p class="uploader-summary-meta">Awaiting admin review</p>
+          </article>
+
+          <article class="uploader-summary-card uploader-summary-approved">
+            <div class="uploader-summary-top">
+              <h3 class="uploader-summary-label">Approved</h3>
+              <span class="uploader-status-pill uploader-pill-approved">
+                APPROVED
+              </span>
+            </div>
+            <p
+              id="approvedUploadsCount"
+              class="uploader-summary-value"
+              data-placeholder="true"
+              aria-label="Approved count pending"
+            >
+              &mdash;
+            </p>
+            <p class="uploader-summary-meta">Published in library catalog</p>
+          </article>
+
+          <article class="uploader-summary-card uploader-summary-rejected">
+            <div class="uploader-summary-top">
+              <h3 class="uploader-summary-label">Rejected</h3>
+              <span class="uploader-status-pill uploader-pill-rejected">
+                REJECTED
+              </span>
+            </div>
+            <p
+              id="rejectedUploadsCount"
+              class="uploader-summary-value"
+              data-placeholder="true"
+              aria-label="Rejected count pending"
+            >
+              &mdash;
+            </p>
+            <p class="uploader-summary-meta">Returned with review feedback</p>
+          </article>
+        </div>
+      </section>
+
+      <section
+        class="uploader-card-section"
+        aria-labelledby="recentSubmissionsHeading"
+      >
+        <div class="uploader-section-header">
+          <div class="uploader-section-heading-group">
+            <h2 id="recentSubmissionsHeading">Recent Submissions</h2>
+            <p class="uploader-section-desc">
+              Your latest resource uploads and their current review status.
+            </p>
+          </div>
+
+          <a
+            href="/my-submissions"
+            class="uploader-btn uploader-btn-secondary"
+          >
+            Open My Submissions &rarr;
+          </a>
+        </div>
+
+        <div
+          id="recentSubmissionsLoading"
+          class="uploader-loading-state"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="uploader-spinner" aria-hidden="true"></div>
+          <h3>Loading Recent Submissions&hellip;</h3>
+          <p>
+            Please wait while your latest submissions are retrieved.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/uploader-dashboard.js" defer></script>
+  </body>
+</html>
